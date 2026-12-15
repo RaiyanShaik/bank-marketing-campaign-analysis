@@ -1,5 +1,5 @@
 [project]
-name = "banking-marketing-intelligence"
+name = "bank-marketing-campaign-analysis"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
 

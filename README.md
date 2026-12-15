@@ -1,4 +1,4 @@
-# Banking Marketing Intelligence
+# Bank Marketing Campaign Analysis
 
 **Status:** scaffold only. No analysis has been run yet.
 
