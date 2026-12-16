@@ -27,3 +27,42 @@ SELECT CASE WHEN campaign <= 3 THEN campaign::TEXT
 FROM analytics.fct_campaign_outcomes
 GROUP BY contacts_made
 ORDER BY MIN(campaign);
+
+\echo '=== 6c. If we make one more call, how likely is a yes? ==='
+-- Fairer than 6b: every call is in the base, including early calls to people who were
+-- called again later. Assumes a yes came on the last recorded call.
+-- The join makes one row per CALL, not per contact. subscribed is counted only on the
+-- last call, so the totals stay at 105,754 calls and 4,640 subscriptions.
+WITH calls AS (
+    SELECT c.contact_year, n AS call_number,
+           CASE WHEN n = o.campaign THEN o.subscribed ELSE 0 END AS said_yes
+    FROM analytics.fct_campaign_outcomes AS o
+    JOIN analytics.fct_campaign_contacts AS c USING (contact_id)
+    CROSS JOIN LATERAL generate_series(1, o.campaign) AS n
+)
+SELECT CASE WHEN call_number <= 3 THEN call_number::TEXT
+            WHEN call_number <= 10 THEN '4-10'
+            ELSE '11+' END                                              AS call_number,
+       COUNT(*)                                                         AS calls,
+       SUM(said_yes)                                                    AS subscriptions,
+       ROUND(100.0 * AVG(said_yes), 1)                                  AS yes_per_100_calls,
+       COUNT(*) FILTER (WHERE contact_year = 2008)                      AS calls_2008,
+       ROUND(100.0 * AVG(said_yes) FILTER (WHERE contact_year = 2008), 1) AS yes_per_100_2008,
+       COUNT(*) FILTER (WHERE contact_year > 2008)                      AS calls_2009_10,
+       ROUND(100.0 * AVG(said_yes) FILTER (WHERE contact_year > 2008), 1) AS yes_per_100_2009_10
+FROM calls
+GROUP BY 1
+ORDER BY MIN(calls.call_number);
+
+\echo '=== 6d. What would a cap on calls have saved, and missed? ==='
+-- Looks back at this data only. It is not a forecast: a cap needs to be tested.
+SELECT cap,
+       SUM(GREATEST(campaign - cap, 0))                                        AS calls_saved,
+       ROUND(100.0 * SUM(GREATEST(campaign - cap, 0)) / SUM(campaign), 1)      AS pct_calls_saved,
+       SUM(subscribed) FILTER (WHERE campaign > cap)                           AS subscriptions_missed,
+       ROUND(100.0 * SUM(subscribed) FILTER (WHERE campaign > cap)
+             / SUM(subscribed), 1)                                             AS pct_subscriptions_missed
+FROM analytics.fct_campaign_outcomes
+CROSS JOIN (VALUES (3), (5), (10)) AS caps (cap)
+GROUP BY cap
+ORDER BY cap;
