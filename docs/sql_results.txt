@@ -162,6 +162,24 @@
  11+           |     869 |            2.1 |         13.3 |            27 |          3.1
 (6 rows)
 
+=== 6c. If we make one more call, how likely is a yes? ===
+ call_number | calls | subscriptions | yes_per_100_calls | calls_2008 | yes_per_100_2008 | calls_2009_10 | yes_per_100_2009_10 
+-------------+-------+---------------+-------------------+------------+------------------+---------------+---------------------
+ 1           | 41188 |          2300 |               5.6 |      27690 |              2.0 |         13498 |                13.0
+ 2           | 23546 |          1211 |               5.1 |      16631 |              2.1 |          6915 |                12.6
+ 3           | 12976 |           574 |               4.4 |       9623 |              2.0 |          3353 |                11.4
+ 4-10        | 22658 |           528 |               2.3 |      18327 |              1.3 |          4331 |                 6.7
+ 11+         |  5386 |            27 |               0.5 |       5242 |              0.5 |           144 |                 2.1
+(5 rows)
+
+=== 6d. What would a cap on calls have saved, and missed? ===
+ cap | calls_saved | pct_calls_saved | subscriptions_missed | pct_subscriptions_missed 
+-----+-------------+-----------------+----------------------+--------------------------
+   3 |       28044 |            26.5 |                  555 |                     12.0
+   5 |       15425 |            14.6 |                  186 |                      4.0
+  10 |        5386 |             5.1 |                   27 |                      0.6
+(3 rows)
+
 
 === 7. How does response vary with economic conditions? ===
    indicator    | quartile | min_value | max_value | contacts | response_pct 

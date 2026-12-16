@@ -16,3 +16,9 @@
 - Added `python/analysis/significance.py`: 12 same-month comparisons with Holm correction, and a logistic regression. Six tests added; `make test` now passes 23.
 - Every query now states the marketing decision it informs. Queries 3 and 7 are background only.
 - The regression leaves out 3 records with `credit_default = yes`: none subscribed, so no odds ratio can be estimated.
+
+### Day 2 follow-up: call cap
+- Added queries 6c (subscriptions per 100 calls, by call number) and 6d (calls saved and subscriptions missed under a cap of 3, 5 or 10). These are fairer than 6b, where people who subscribe early leave the list and make high call counts look worse.
+- Calls after the tenth brought 0.5 subscriptions per 100 (27 from 5,386 calls). The drop also appears in 2009-2010 (2.1 against 13.0 for first calls), but on only 144 calls.
+- Calls 4 to 10 still brought 6.7 per 100 in 2009-2010, so a tight cap would cost subscriptions when demand is strong.
+- Three tests added; `make test` passes 26.

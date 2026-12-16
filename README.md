@@ -25,11 +25,11 @@ An odds ratio of 1 means no difference; 2 means double the odds of subscribing. 
 | Who should we call first? | Previous subscribers are 3.3% of contacts but 19.3% of subscriptions. They responded at 65.1%, against 8.8% for people with no earlier contact. | 3.87 (3.37–4.45) | Put them at the top of the call list |
 | Should we call past refusals again? | They look better than new people overall (14.2% against 8.8%), but only because more of them were called in high-response months. Within a month they do worse. | 0.67 (0.60–0.75) | Do not treat them as warm leads |
 | Which number should we try first? | Cellular leads 14.7% to 5.2% overall. Timing inflates the gap, but cellular still led in 19 of the 22 months with at least 10 contacts on each channel. | 1.98 (1.73–2.26) | Prefer cellular, and test it |
-| Should we limit calls per person? | Records with 11 or more calls used 13.3% of all calls and 3.1% subscribed: about 521 calls per subscription, against 23 overall. | 0.55 (0.37–0.82), against one call | Test a cap |
+| Should we limit calls per person? | The first three calls each brought 4.4 to 5.6 subscriptions per 100 calls. Calls after the tenth brought 0.5. Stopping at 10 would have saved 5,386 calls (5.1%) and missed 27 subscriptions (0.6%). | 0.55 (0.37–0.82), 11 or more calls against one | Test a cap at 10. A cap at 3 would have missed 12.0% of subscriptions |
 | Should we target by job or education? | Students (31.4%) and retired people (25.2%) stand out, but no job or education group differs clearly from the comparison group once age, channel and history are included. | Students 1.24 (1.05–1.46) | Not on these alone; age is slightly more useful |
 | Do existing loans matter? | No clear difference for housing or personal loans. | 0.97 and 0.98, both including 1 | Leave out of targeting rules |
 
-**These are associations, not proof of cause.** Nobody was randomly assigned a channel or number of calls, and calling stops once someone subscribes. Recommendations to test need a controlled experiment.
+**These are associations, not proof of cause.** Nobody was randomly assigned a channel or number of calls, and calling stops once someone subscribes. Recommendations to test need a controlled experiment. The call figures assume a yes came on the last recorded call. The drop after ten calls also appears in 2009–2010, but 97% of those late calls were made in 2008.
 
 Economic conditions and month-to-month changes were also analyzed. They are background for forecasts rather than something marketing can act on, and they rest on only 26 months.
 
