@@ -1,6 +1,7 @@
 \echo
 \echo '=== 6a. How many times were people contacted in this campaign? ==='
 -- Business question: how concentrated is calling effort?
+-- Marketing decision: whether a cap on calls per person is worth testing.
 -- Descriptive only. campaign is the count up to the last contact, so it is known only
 -- afterwards, and calling stops once someone subscribes. A falling response rate
 -- therefore does NOT show that extra calls cause people to refuse.

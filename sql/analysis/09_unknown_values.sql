@@ -1,6 +1,7 @@
 \echo
 \echo '=== 9. How much is unknown, and does it relate to response? ==='
 -- Business question: can incomplete customer records be ignored safely?
+-- Marketing decision: whether to keep, drop or complete records with missing details.
 -- adjusted_lift_* compares actual subscriptions with those expected from each month's
 -- average, as in mart_customer_response.
 WITH contacts AS (

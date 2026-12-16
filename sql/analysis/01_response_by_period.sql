@@ -1,6 +1,8 @@
 \echo
 \echo '=== 1. How many contacts and subscriptions were there, overall and by period? ==='
 -- Business question: how did campaign volume and response change over time?
+-- Marketing decision: what response to plan for, and how far past results can be trusted
+-- as a benchmark for the next campaign.
 -- The ROLLUP adds year subtotals and a grand total; never sum this output, or
 -- contacts are counted three times.
 SELECT COALESCE(contact_year::TEXT, 'ALL')                    AS year,

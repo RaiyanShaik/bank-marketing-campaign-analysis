@@ -1,7 +1,9 @@
 \echo
 \echo '=== 5a. Cellular or telephone: comparison within each period ==='
 -- Business question: does one channel respond better once timing is held constant?
--- Only periods with at least 100 contacts on BOTH channels are comparable.
+-- Marketing decision: which number to try first when a customer has both.
+-- Periods need 10 contacts on BOTH channels. Those under 100 are flagged, not hidden:
+-- one such month proves little, but the pattern across many months is informative.
 WITH by_period AS (
     SELECT period_month,
            SUM(contacts)      FILTER (WHERE contact = 'cellular')  AS cell_n,
@@ -14,9 +16,10 @@ WITH by_period AS (
 SELECT to_char(period_month, 'YYYY-MM') AS period, cell_n, tel_n,
        ROUND(100 * cell_rate, 1) AS cellular_pct,
        ROUND(100 * tel_rate, 1)  AS telephone_pct,
-       ROUND(100 * (cell_rate - tel_rate), 1) AS difference_points
+       ROUND(100 * (cell_rate - tel_rate), 1) AS difference_points,
+       LEAST(cell_n, tel_n) < 100 AS small_sample
 FROM by_period
-WHERE cell_n >= 100 AND tel_n >= 100
+WHERE cell_n >= 10 AND tel_n >= 10
 ORDER BY period_month;
 
 \echo '=== 5b. The same comparison overall, before and after allowing for period ==='

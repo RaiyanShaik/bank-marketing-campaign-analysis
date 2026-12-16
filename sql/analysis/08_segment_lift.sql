@@ -1,6 +1,7 @@
 \echo
 \echo '=== 8. Which segments stand out most after allowing for timing? ==='
 -- Business question: which segments should be prioritized?
+-- Marketing decision: the order in which to work through a limited call list.
 -- Segments overlap (one contact is in a job, an age band and so on), so do not add rows.
 -- Contact channel and weekday are left out: they describe the call, not the customer.
 WITH eligible AS (

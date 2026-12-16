@@ -1,6 +1,7 @@
 \echo
 \echo '=== 4. Do people who said yes before say yes again? ==='
 -- Business question: how strongly is the previous campaign outcome related to response?
+-- Marketing decision: who to call first, and whether past refusals deserve another call.
 -- Shown by year too, because response differs so much between years.
 SELECT COALESCE(contact_year::TEXT, 'ALL') AS year, poutcome AS previous_outcome,
        COUNT(*)                            AS contacts,

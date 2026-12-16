@@ -10,3 +10,9 @@
 - Decisions: 12 duplicate rows flagged, not deleted. 4,110 rows with `pdays = 999` despite earlier contacts are flagged. Segments need at least 100 contacts. Added period-adjusted lift because response differs so much by period.
 - `analytics.model_scores` is not created yet; the Day 3 model will write it.
 - Day 3 watch-outs: the response rate shifts from 4.8% (2008) to 52.1% (2010), so a time-based split trains and tests on very different periods. Use `is_previously_contacted`, not `pdays`, to identify earlier contact.
+
+### Day 2 follow-up: significance review
+- **Correction:** the first README said much of the cellular advantage was timing and that comparable months split three to two. The 100-contact minimum had hidden most months. With months of at least 10 contacts per channel, cellular led in 19 of 22, and the same-month odds ratio is 1.98.
+- Added `python/analysis/significance.py`: 12 same-month comparisons with Holm correction, and a logistic regression. Six tests added; `make test` now passes 23.
+- Every query now states the marketing decision it informs. Queries 3 and 7 are background only.
+- The regression leaves out 3 records with `credit_default = yes`: none subscribed, so no odds ratio can be estimated.

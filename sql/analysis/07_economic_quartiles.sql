@@ -1,6 +1,8 @@
 \echo
 \echo '=== 7. How does response vary with economic conditions? ==='
 -- Business question: is response associated with the economic climate?
+-- Marketing decision: none directly, as a bank cannot set these rates. Background for
+-- forecasts only: there are 26 months here, not 41,188 independent observations.
 -- NTILE makes four equal-sized groups, so rows with the same value can fall in
 -- neighbouring quartiles (see where a minimum equals the previous maximum).
 -- These indicators move with time, so this shows association, not cause.

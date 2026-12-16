@@ -1,6 +1,7 @@
 \echo
 \echo '=== 3. How did volume and response change from one period to the next? ==='
 -- Business question: when did performance shift sharply?
+-- Marketing decision: which months to investigate before crediting a campaign change.
 -- Some calendar months have no contacts, so LAG compares with the previous period that
 -- has data; months_since_previous shows the gap.
 WITH monthly AS (
