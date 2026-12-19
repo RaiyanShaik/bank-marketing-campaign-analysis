@@ -10,6 +10,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from config import get_engine
+from features.calling_days import calling_day
 
 TRAIN_SHARE = 0.70
 
@@ -46,6 +47,7 @@ def load_model_data() -> pd.DataFrame:
         get_engine(),
     )
     frame["period"] = pd.to_datetime(frame["period_month"]).dt.strftime("%Y-%m")
+    frame["calling_day"] = calling_day(frame)  # for intervals only, never a model input
     numbers = CUSTOMER_NUMBERS + ECONOMY + ["campaign"]
     frame[numbers] = frame[numbers].astype(float)
     return frame

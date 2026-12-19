@@ -1,0 +1,7 @@
+conditions_like,gain_assumed,random_response,rule_response,called_per_arm,list_needed,records_per_month,months_needed
+2008,as observed,0.04836,0.04976,374191,2494607,3956,630.6
+2008,half as large,0.04836,0.04906,1486695,9911300,3956,2506
+2009,as observed,0.1948,0.2511,853,5687,1144,4.971
+2009,half as large,0.1948,0.2229,3262,21747,1144,19.01
+2010,as observed,0.5214,0.7745,55,367,228.7,1.605
+2010,half as large,0.5214,0.6479,237,1580,228.7,6.91

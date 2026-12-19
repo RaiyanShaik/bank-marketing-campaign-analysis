@@ -89,3 +89,5 @@ Tied scores are placed at random with a fixed seed. This matters for the rule, w
 | Share found (recall, capture) | Subscribers among the people called ÷ all subscribers |
 | Brier score | Average squared gap between prediction and outcome; lower is better |
 | Cramér's V | Strength of a link, 0 to 1, corrected for chance. The same-month version averages over months. |
+| Calls per subscription | All calls made ÷ subscriptions, including calls to people who said no. Calls are the sum of `campaign`. |
+| Calling day | Inferred: an unbroken run of one weekday within a month (488 found). The source has no dates, so this is approximate. Used for intervals, never as a model input. |

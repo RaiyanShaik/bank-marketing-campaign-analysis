@@ -108,7 +108,7 @@ def main() -> None:
         save(pd.concat([gains_table(y, score, period, steps).assign(score=label)
                         for label, score in pair.items()]), name)
     save(calibration_table(y, scores[final]), "calibration")
-    save(compare_scores(y, pair, period), "model_vs_rule")
+    save(compare_scores(y, pair, period, test["calling_day"].to_numpy()), "model_vs_rule")
     # The rule came from Day 2, which looked at every year. Check it on training rows alone.
     train_rule = []
     for label, column, group, other in COMPARISONS[:3]:
@@ -153,7 +153,7 @@ def main() -> None:
             {**{f"{kind}_retrained": np.concatenate([retrained[kind, m] for m in span])
                 for kind in SETTINGS},
              "simple_rule": rule_score(rows)},
-            rows["period"].to_numpy()), name)
+            rows["period"].to_numpy(), rows["calling_day"].to_numpy()), name)
 
     # 5. Which inputs the chosen model relies on, measured on the test rows.
     model = make_model(chosen["model"], columns, chosen["settings"])

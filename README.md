@@ -33,7 +33,23 @@ An odds ratio of 1 means no difference; 2 means double the odds of subscribing. 
 
 Economic conditions and month-to-month changes were also analyzed. They are background for forecasts rather than something marketing can act on, and they rest on only 26 months.
 
+Further evidence: `docs/daily_volume.csv`, `docs/rule_test_plan.csv` and `docs/weekday_check.csv`.
+
 Evidence: [`docs/sql_results.txt`](docs/sql_results.txt), [`docs/same_month_comparisons.csv`](docs/same_month_comparisons.csv) and [`docs/adjusted_odds_ratios.csv`](docs/adjusted_odds_ratios.csv), all produced by `make analyze`.
+
+## What did each subscription cost in calls?
+
+| | Calls | Subscriptions | Response per record | Calls per subscription |
+|---|---|---|---|---|
+| 2008 (from May) | 77,513 | 1,339 | 4.8% | 57.9 |
+| 2009 | 24,320 | 2,228 | 19.5% | 10.9 |
+| 2010 (to November) | 3,921 | 1,073 | 52.1% | 3.7 |
+
+- **A rising response rate was not simply success.** By 2010 the bank made far fewer calls, and won fewer subscriptions than in 2009. Report calls and subscriptions next to the rate.
+- **Effort and results were far apart.** 2008 used 73.3% of all calls for 28.9% of subscriptions.
+- **Counting calls confirms who to call first.** In 2010, past subscribers took 2.4 calls per subscription, new people 4.3 and past refusals 5.6. The order was the same in 2009. In 2008 there were too few people with a history to compare.
+- **Busier calling days had lower response.** Comparing similar people in the same month, each doubling of a day's records went with about 20% lower odds of a yes (95% interval 13% to 27%). It is clear in 2008 and 2009, not in 2010, and it also holds among people called only once. This may reflect weaker lists on big days rather than volume itself. Before another mass push, test whether the extra calls still pay.
+- **Break-even:** a call is worth making if it costs less than the value of one new deposit divided by calls per subscription. The data has neither figure, so the bank must supply them.
 
 ## Would a predictive model do better?
 
@@ -50,11 +66,30 @@ Evidence: [`docs/sql_results.txt`](docs/sql_results.txt), [`docs/same_month_comp
 - **Use the rule, not the model.** It is as good or better, needs no upkeep, and a call centre can follow it.
 - **Ordering the list helps, but modestly.** Calling half the list still misses more than a third of subscribers.
 - **Do not forecast volume with the model.** It predicted 8.6% response; the actual rate was 24.6%. Retraining monthly narrows this gap but does not clearly beat the rule.
-- **Caution:** the rule was written after seeing all years, so the comparison leans its way. A fair test is a new campaign with a randomly ordered control group.
+- **Caution:** the rule was written after seeing all years, so the comparison leans its way. See the test plan below.
+- **The rule needs contact history.** It added almost nothing in 2008 (5.0% against 4.8% for random order), when nearly everyone was new. New people are 86% of all records, and the rule sorts them only by channel.
 
 Details: [`docs/model_card.md`](docs/model_card.md).
 
 Timing also explains most of the link between previous outcome and response: Cramér's V falls from 0.32 overall to 0.12 within the same month ([`docs/trait_associations.csv`](docs/trait_associations.csv)).
+
+## How to prove the rule works
+
+Split each month's list at random in two. Call one half in rule order and the other in random order, each until 30% has been called, on the same days and by the same staff. Then compare response among those called.
+
+| If conditions are like... | Random → rule response | People to call per group | List needed | Time at that year's volume |
+|---|---|---|---|---|
+| 2010, gain as observed | 52.1% → 77.5% | 55 | 367 | about 2 months |
+| 2010, half the gain | 52.1% → 64.8% | 237 | 1,580 | about 7 months |
+| 2009, gain as observed | 19.5% → 25.1% | 853 | 5,687 | about 5 months |
+| 2009, half the gain | 19.5% → 22.3% | 3,262 | 21,747 | about 19 months |
+| 2008 | 4.8% → 5.0% | 374,191 | Not practical | Not practical |
+
+Plan for half the gain, because the rule was written after seeing this data. (80% power, 5% significance.)
+
+## What we checked and rejected
+
+**Best weekday.** Monday looked worse and Wednesday better, but people called on the same day share that day's luck. Once grouped by calling day, no weekday differs clearly from Friday. The main findings above pass the same check ([`docs/calling_day_check.csv`](docs/calling_day_check.csv)).
 
 ## How it works
 

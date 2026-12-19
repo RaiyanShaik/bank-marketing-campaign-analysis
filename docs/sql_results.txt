@@ -240,3 +240,23 @@
  marital        |           80 |        0.19 |                 15.0 |               11.3 |                  1.29 |                1.00
 (6 rows)
 
+
+=== 10a. What did each subscription cost in calls, year by year? ===
+ year | records | calls  | subscriptions | response_pct | calls_per_subscription | pct_of_calls | pct_of_subscriptions 
+------+---------+--------+---------------+--------------+------------------------+--------------+----------------------
+ 2008 |   27690 |  77513 |          1339 |          4.8 |                   57.9 |         73.3 |                 28.9
+ 2009 |   11440 |  24320 |          2228 |         19.5 |                   10.9 |         23.0 |                 48.0
+ 2010 |    2058 |   3921 |          1073 |         52.1 |                    3.7 |          3.7 |                 23.1
+ all  |   41188 | 105754 |          4640 |         11.3 |                   22.8 |        100.0 |                100.0
+(4 rows)
+
+=== 10b. Calls per subscription by customer history and channel, within each year ===
+ segment_type | segment_value | subs_2008 | calls_per_sub_2008 | subs_2009 | calls_per_sub_2009 | subs_2010 | calls_per_sub_2010 | calls_per_sub_all 
+--------------+---------------+-----------+--------------------+-----------+--------------------+-----------+--------------------+-------------------
+ history      | success       |         3 |               23.7 |       392 |                3.1 |       499 |                2.4 |               2.8
+ history      | nonexistent   |      1312 |               58.0 |      1451 |               11.7 |       378 |                4.3 |              30.2
+ history      | failure       |        24 |               54.4 |       385 |               15.9 |       196 |                5.6 |              14.1
+ channel      | cellular      |       800 |               47.5 |      2090 |               10.3 |       963 |                3.4 |              16.3
+ channel      | telephone     |       539 |               73.3 |       138 |               19.9 |       110 |                5.7 |              54.5
+(5 rows)
+

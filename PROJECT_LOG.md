@@ -32,3 +32,12 @@
 - The F1 threshold selected 99.6% of people and predictions averaged 8.6% against 24.6% actual, so use order, not probabilities.
 - Run `make model` again after `make transform` only if the facts change; the scores table has no foreign key, and a test checks that it matches.
 - Day 4: `make export` is the last placeholder. Predictive Targeting page can use `docs/model/deciles.csv`, `tradeoff.csv` and `calibration.csv`.
+
+### Day 3 follow-up: did we miss something?
+- Added query 10 (calls per subscription) and `python/analysis/campaign_efficiency.py` (calling-day check, daily volume, rule test plan).
+- **Reframes Day 2:** response rose from 4.8% to 52.1% while calls fell from 77,513 to 3,921, and 2010 brought fewer subscriptions than 2009. Never report the rate alone.
+- **Stricter check:** Day 2 and 3 intervals treated people as independent, but calls cluster by day. Redrawing whole days changes no headline finding. The model-against-rule intervals now use this method; they are wider and the conclusion is the same.
+- **Rejected:** weekday. It fails the calling-day check.
+- **New, association only:** busier days had lower response within the same month. It holds among people called once, so it is not caused by how records are dated. List quality may explain it.
+- The rule added almost nothing in 2008, when few people had a history. Ordering new people remains an open gap.
+- Day 4: the Executive Overview should show calls and subscriptions beside the response rate.

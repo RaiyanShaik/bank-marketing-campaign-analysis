@@ -29,6 +29,7 @@ analyze:
 	@echo "Saved docs/sql_results.txt"
 	$(PYTHON) python/analysis/significance.py
 	$(PYTHON) python/analysis/eda.py
+	$(PYTHON) python/analysis/campaign_efficiency.py
 
 # Chooses, tests and saves the models, writes analytics.model_scores, then draws the figures.
 model:
