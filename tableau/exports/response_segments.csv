@@ -1,0 +1,61 @@
+segment_type,segment,year,records,calls,subscriptions,expected_subscriptions
+Contact history,New person,2008,26956,76137,1312,1299.24
+Contact history,Past refusal,2008,699,1305,24,37.9245
+Contact history,Past subscriber,2008,35,71,3,1.83905
+Contact history,New person,2009,7764,16982,1451,1485.28
+Contact history,Past refusal,2009,2986,6117,385,526.919
+Contact history,Past subscriber,2009,690,1221,392,215.8
+Contact history,New person,2010,843,1626,378,439.163
+Contact history,Past refusal,2010,567,1104,196,296.405
+Contact history,Past subscriber,2010,648,1191,499,337.432
+Channel,Landline,2008,13714,39507,539,557.368
+Channel,Mobile,2008,13976,38006,800,781.632
+Channel,Landline,2009,942,2743,138,202.864
+Channel,Mobile,2009,10498,21577,2090,2025.14
+Channel,Landline,2010,388,627,110,201.844
+Channel,Mobile,2010,1670,3294,963,871.156
+Job,Administration,2008,6828,19734,336,342.599
+Job,Blue-collar,2008,6472,17763,303,299.544
+Job,Entrepreneur,2008,1066,2868,58,52.9876
+Job,Housemaid,2008,824,2293,27,39.6904
+Job,Management,2008,2015,5438,108,95.4935
+Job,Retired,2008,796,2435,47,38.3442
+Job,Self-employed,2008,992,2905,48,49.0757
+Job,Services,2008,2720,7465,132,126.281
+Job,Student,2008,193,502,14,9.47621
+Job,Technician,2008,4874,13483,229,242.905
+Job,Unemployed,2008,662,1908,24,31.214
+Job,Unknown,2008,248,719,13,11.389
+Job,Administration,2009,2953,6407,674,627.516
+Job,Blue-collar,2009,2646,5689,268,349.25
+Job,Entrepreneur,2009,364,776,55,61.4911
+Job,Housemaid,2009,181,393,48,45.6857
+Job,Management,2009,789,1559,158,169.687
+Job,Retired,2009,650,1251,237,206.752
+Job,Self-employed,2009,376,763,77,79.0746
+Job,Services,2009,1126,2565,137,162.825
+Job,Student,2009,473,969,152,126.966
+Job,Technician,2009,1552,3299,334,311.668
+Job,Unemployed,2009,266,536,73,68.9939
+Job,Unknown,2009,64,113,15,18.0915
+Job,Administration,2010,641,1201,342,335.661
+Job,Blue-collar,2010,136,224,67,70.8164
+Job,Entrepreneur,2010,26,48,11,13.3424
+Job,Housemaid,2010,55,112,31,28.8003
+Job,Management,2010,120,243,62,62.3262
+Job,Retired,2010,274,574,150,143.999
+Job,Self-employed,2010,53,113,24,27.5051
+Job,Services,2010,123,241,54,63.8333
+Job,Student,2010,209,370,109,108.504
+Job,Technician,2010,317,597,167,164.143
+Job,Unemployed,2010,86,156,47,44.5346
+Job,Unknown,2010,18,42,9,9.5355
+Age (new people only),35 to 59,2008,17956,51197,822,860.979
+Age (new people only),60 and over,2008,173,503,10,7.81539
+Age (new people only),Under 35,2008,8827,24437,480,443.205
+Age (new people only),35 to 59,2009,3996,8495,606,703.665
+Age (new people only),60 and over,2009,436,854,154,133.334
+Age (new people only),Under 35,2009,3332,7633,691,614.001
+Age (new people only),35 to 59,2010,307,613,154,139.194
+Age (new people only),60 and over,2010,138,304,65,63.6879
+Age (new people only),Under 35,2010,398,709,159,175.118

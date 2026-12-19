@@ -1,0 +1,13 @@
+comparison,month_odds_ratio,day_ci_low,day_ci_high,still_clear
+Previous subscribers vs never contacted,3.874,3.279,4.434,Clear
+Previous refusals vs never contacted,0.672,0.6038,0.7502,Clear
+Cellular vs telephone,1.979,1.759,2.307,Clear
+11+ calls vs 1 call,0.5498,0.3255,0.7935,Clear
+Students vs other jobs,1.239,1.031,1.491,Clear
+Retired vs other jobs,1.231,1.073,1.411,Clear
+Blue-collar vs other jobs,0.8314,0.7519,0.9456,Clear
+University degree vs other education,1.101,1.015,1.173,Clear
+Age 17-24 vs other ages,1.272,1.056,1.495,Clear
+Age 65+ vs other ages,1.277,1.087,1.503,Clear
+Housing loan vs none,0.9665,0.9032,1.038,Not clear
+Personal loan vs none,0.983,0.89,1.067,Not clear

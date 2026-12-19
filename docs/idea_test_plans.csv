@@ -1,0 +1,5 @@
+idea,base,new,per_group,months
+"add age to the rule, 2009 conditions",0.2511,0.2764,4768,27.79
+"add age to the rule, 2010 conditions",0.7745,0.7738,,
+"past subscribers: up to 3 calls instead of 1, as observed",0.3625,0.6308,54,1.534
+"past subscribers: up to 3 calls instead of 1, half the gain",0.3625,0.4966,213,6.049

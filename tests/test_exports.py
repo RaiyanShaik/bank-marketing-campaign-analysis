@@ -1,0 +1,55 @@
+"""The dashboard files must add up to the source totals. Needs `make export` first."""
+
+import pandas as pd
+import pytest
+
+from config import ROOT
+
+TOTALS = {"records": 41_188, "calls": 105_754, "subscriptions": 4_640}
+
+
+def export(name: str) -> pd.DataFrame:
+    return pd.read_csv(ROOT / "tableau/exports" / f"{name}.csv")
+
+
+def test_monthly_file_matches_the_source():
+    table = export("campaign_monthly")
+    assert table[list(TOTALS)].sum().to_dict() == TOTALS
+    assert not table.duplicated(["period", "history", "channel"]).any()
+    assert table["period"].nunique() == 26
+
+
+def test_each_segment_type_matches_the_source():
+    for segment_type, part in export("response_segments").groupby("segment_type"):
+        totals = part[list(TOTALS)].sum().to_dict()
+        if segment_type == "Age (new people only)":
+            assert totals["records"] == 35_563
+        else:
+            assert totals == TOTALS
+        # Expected subscriptions only redistribute the total between segments.
+        assert part["expected_subscriptions"].sum() == pytest.approx(
+            totals["subscriptions"], abs=0.1)
+
+
+def test_repeat_calls_match_the_source():
+    table = export("repeat_calls")
+    assert table["calls"].sum() == TOTALS["calls"]
+    assert table["subscriptions"].sum() == TOTALS["subscriptions"]
+
+
+def test_targeting_matches_the_model_results():
+    gains, decile = export("targeting_gains"), export("targeting_deciles")
+    saved = pd.read_csv(ROOT / "docs/model/model_vs_rule.csv").set_index(["score", "metric"])
+    for approach, score in (("Simple rule", "simple_rule"), ("Model", "logistic_customer")):
+        row = gains[(gains["approach"] == approach) & (gains["step"] == 6)].iloc[0]
+        assert row["share_called"] == pytest.approx(0.3)
+        assert row["recall"] == pytest.approx(
+            saved.loc[(score, "capture_top_30"), "estimate"], abs=1e-3)
+    random = decile[decile["approach"] == "Random order"]
+    assert random["lift"].tolist() == pytest.approx([1.0] * 10)
+
+
+def test_exports_hold_no_person_level_rows():
+    for path in (ROOT / "tableau/exports").glob("*.csv"):
+        table = pd.read_csv(path)
+        assert len(table) < 300 and "contact_id" not in table
