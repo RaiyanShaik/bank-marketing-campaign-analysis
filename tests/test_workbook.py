@@ -61,3 +61,16 @@ def test_rates_are_calculated_from_totals(layout):
     formulas = [c.get("formula") for c in layout.findall("datasources//calculation")]
     assert formulas
     assert all("SUM(" in f and "AVG(" not in f for f in formulas)
+
+
+def test_page_one_filters_belong_to_one_data_file(layout):
+    """A filter field with the same name in two files broke the Year filter once published."""
+    used = {}
+    for found in layout.findall("worksheets/worksheet/table/view/filter"):
+        source, field = found.get("column").split("].[")
+        used.setdefault(field, set()).add(source)
+    shared = {f.get("column").split("].[")[1]
+              for f in layout.findall("worksheets/worksheet/table/view/filter")
+              if f.get("filter-group")}
+    assert len(shared) == 3
+    assert all(len(used[field]) == 1 for field in shared)

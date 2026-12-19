@@ -58,6 +58,7 @@
   - Confirmed: the rule saves calls, not only people (6.0 calls per subscription against 8.6 in the top 30%).
   - New: allowing past subscribers three calls instead of one can be tested in about 6 months, even at half the gain.
 - **Clean clone:** rebuilt from a fresh clone with an empty database, using the saved data file (checksum matched). All targets ran, 14 SQL checks and 58 tests passed, and every committed result file was reproduced exactly.
-- **Workbook:** at the owner's request, `make workbook` now builds `tableau/bank_marketing.twbx` (16 charts, 3 pages). Opened in Tableau Public and compared with the guide's check numbers. Filters still need a click test by the owner.
+- **Workbook:** at the owner's request, `make workbook` now builds `tableau/bank_marketing.twbx` (16 charts, 3 pages). Opened in Tableau Public and compared with the guide's check numbers. The owner published it to Tableau Public.
 - Added `tableauhyperapi` (owner approved), because Tableau Public accepts only its own extract files. Usage reporting to Tableau is off.
-- Open: owner reviews and publishes; then the Tableau link, screenshots, publishing and the `v1.0` tag.
+- **Fault found on the live page:** the Year filter changed only one chart, though it worked in the app. Tableau had saved it as one filter across three files, because all three filter a field called `year`. Page 1 now uses its own field name, with a test. History, Channel and the lift filter were correct.
+- Open: owner republishes the fixed workbook, then the live filters are checked again; make the repo public; `v1.0` tag.

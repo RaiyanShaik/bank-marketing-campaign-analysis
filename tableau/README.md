@@ -2,7 +2,7 @@
 
 Three pages in `bank_marketing.twbx`, which opens in Tableau Public. `make export` creates the summary files in `exports/`, and `make workbook` builds the workbook from them. The files hold grouped counts only, with no row for any one person. The source license (CC BY 4.0) allows sharing with credit.
 
-**Status:** built by script, opened in Tableau Public 2026.3.2 and compared with the check numbers below. Not published yet; the link and screenshots will be added here.
+**Status:** built by script, opened in Tableau Public 2026.3.2 and compared with the check numbers below. **[Live on Tableau Public](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ExecutiveOverview)**; screenshots are in `screenshots/`.
 
 ## Building it by hand
 
@@ -95,6 +95,7 @@ Do not show calls per subscription for all years together: past refusals then lo
 
 1. Each page is its own **Dashboard**, size 1200 × 800, with its title at the top, its caption at the bottom, and the source: *Moro, Rita & Cortez (2014), UCI Bank Marketing, CC BY 4.0.*
 2. Click each filter once and check that every chart on the page responds.
-3. Edit the workbook in Tableau only after the last `make workbook`, which overwrites it.
-4. Save with **File > Save to Tableau Public**. This makes the workbook and its data public.
-5. Save a screenshot of each page in `screenshots/` as `1_overview.png`, `2_drivers.png` and `3_targeting.png`.
+3. After publishing, click the filters again on the live page. A fault can appear there that the app does not show.
+4. Edit the workbook in Tableau only after the last `make workbook`, which overwrites it.
+5. Save with **File > Save to Tableau Public**. This makes the workbook and its data public.
+6. Save a screenshot of each page in `screenshots/` as `1_overview.png`, `2_drivers.png` and `3_targeting.png`.

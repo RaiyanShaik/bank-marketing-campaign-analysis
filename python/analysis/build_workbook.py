@@ -31,11 +31,15 @@ SOURCE = "Source: Moro, Rita & Cortez (2014), UCI Bank Marketing, CC BY 4.0."
 INTEGER, RATE, DECIMAL = "n#,##0;-#,##0", "p0.0%", "n#,##0.0;-#,##0.0"
 TWO_DECIMALS = "n#,##0.00;-#,##0.00"
 
-DIMENSIONS = {"year", "step", "history", "channel", "segment_type", "segment", "call_number",
+# Page 1's year filter needs its own field name. When other files filter a field with the same name,
+# Tableau saves one filter across all of them, and on Tableau Public it then moves only one chart.
+RENAMED = {"campaign_monthly": {"year": "campaign_year"}}
+
+DIMENSIONS = {"year", "campaign_year", "step", "history", "channel", "segment_type", "segment", "call_number",
               "comparison", "still_clear", "approach", "period", "share_called", "recall",
               "precision", "mean_predicted", "actual_rate", "bin"}
 CONTINUOUS = {"share_called", "recall", "precision", "mean_predicted", "actual_rate"}
-CAPTIONS = {"mean_predicted": "Predicted response", "actual_rate": "Actual response",
+CAPTIONS = {"campaign_year": "Year", "mean_predicted": "Predicted response", "actual_rate": "Actual response",
             "recall": "Share of subscribers found", "share_called": "Share of list called",
             "precision": "Response among those called", "step": "Tenth of the list (1 = call first)",
             "call_number": "Call number", "month_odds_ratio": "Odds ratio",
@@ -74,7 +78,8 @@ class Source:
 
     def __init__(self, name: str):
         self.name, self.id = name, f"federated.{name}"
-        self.frame = pd.read_csv(EXPORTS / f"{name}.csv")
+        self.frame = pd.read_csv(EXPORTS / f"{name}.csv").rename(
+            columns=RENAMED.get(name, {}))
         self.calculations = CALCULATIONS.get(name, {})
 
     def datatype(self, column: str) -> str:
@@ -153,7 +158,7 @@ class Sheet:
 
     def filter_xml(self) -> str:
         parts = []
-        for group, column in enumerate(self.shared, start=2):
+        for group, column in enumerate(self.shared, start=11):
             level = self.data.instance(column, "None")[0]
             parts.append(
                 f"<filter class='categorical' column='[{self.data.id}].{level}' "
@@ -249,7 +254,7 @@ class Sheet:
             f"<rows>{shelf(self.rows)}</rows><cols>{shelf(self.cols)}</cols></table></worksheet>")
 
 
-SHARED = ("year", "history", "channel")
+SHARED = ("campaign_year", "history", "channel")
 MONTH = ("period", "Month-Trunc")
 
 
@@ -261,7 +266,7 @@ def monthly(name: str, field: tuple[str, str], mark: str, paint: str) -> Sheet:
     # The line restarts each year and shows its points, so months with no records stay visible.
     line = mark == "Line"
     return Sheet(name, "campaign_monthly", name, rows=[field], cols=[MONTH], mark=mark,
-                 shared=SHARED, paint=paint, lod=[("year", "None")] if line else (), markers=line,
+                 shared=SHARED, paint=paint, lod=[("campaign_year", "None")] if line else (), markers=line,
                  axis=[(MONTH, "cols", "")])
 
 
@@ -269,12 +274,12 @@ ORDER = ["Simple rule", "Model", "Random order"]
 SHEETS = [
     kpi("Calls made", ("calls", "Sum")), kpi("Subscriptions won", ("subscriptions", "Sum")),
     kpi("Response rate", ("rate", "User")), kpi("Calls per subscription", ("cps", "User")),
-    Sheet("By year", "campaign_monthly", "By year", rows=[("year", "None")], mark="Text",
+    Sheet("By year", "campaign_monthly", "By year", rows=[("campaign_year", "None")], mark="Text",
           shared=SHARED, template=[(("calls", "Sum"), "calls"),
                                    (("subscriptions", "Sum"), "subscribed"),
                                    (("rate", "User"), "response"),
                                    (("cps", "User"), "calls each")],
-          wide=(("year", "None"), 42)),
+          wide=(("campaign_year", "None"), 42)),
     monthly("Calls by month", ("calls", "Sum"), "Bar", GRAY),
     monthly("Subscriptions by month", ("subscriptions", "Sum"), "Bar", BLUE),
     monthly("Response rate by month", ("rate", "User"), "Line", ORANGE),
@@ -376,7 +381,7 @@ PAGES = [
           ("Response rate", 42, 7, 21, 14), ("Calls per subscription", 63, 7, 21, 14),
           ("Calls by month", 0, 21, 84, 24), ("Subscriptions by month", 0, 45, 84, 23),
           ("Response rate by month", 0, 68, 84, 24), ("By year", 84, 55, 16, 37)],
-         [("filter", "Calls by month", "year", "", 84, 7, 16, 18),
+         [("filter", "Calls by month", "campaign_year", "", 84, 7, 16, 18),
           ("filter", "Calls by month", "history", "", 84, 25, 16, 18),
           ("filter", "Calls by month", "channel", "", 84, 41, 16, 14)]),
     Page("Response Drivers",
