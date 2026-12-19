@@ -82,4 +82,5 @@
 - Owner republished without "Rule with age" on 2026-12-19 at 04:04. Page buttons and a sample of filters checked live; numbers match. Screenshots replaced.
 - Case study opening now states the rule and the gain of about 340 subscribers (owner approved).
 - Full rerun from the raw file reproduced every saved result. It led to the fair 2010 comparison above, and to two checks that support the rule: it beats random order without recent subscribers (35.4% at the top 30%, all 18 months), and recent subscribers respond as well 6 to 27 days after contact as within 5.
-- Open: owner republishes page 3 with the fair comparison; new screenshot; make the repo public; `v1.0` tag.
+- Owner republished with the fair comparison on 2026-12-19 at 04:19. Buttons and filters checked live; numbers match. Screenshots replaced.
+- Open: make the repo public; `v1.0` tag.
