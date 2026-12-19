@@ -75,8 +75,7 @@
 - **Rule against model:** the parts supported by training records alone lose to the model at 20% and 30%. On 2010 alone, with all three parts already supported by 2008-2009 data, the rule wins: 44.6% against 37.7%.
 - **New limit:** every past subscriber was last contacted within 27 days (median 5), so the advice covers recent subscribers only.
 - **Exception to "refusals last":** the 142 who refused within the previous month did better than new people (odds ratio 1.87).
-- README and case study now lead with four firm findings and the action, then a "What I got wrong" section (owner decision).
 - Removed the withdrawn "Rule with age" from the lift filter on page 3. Every other dashboard number is unchanged.
-- Case study cut back to the short style of the first version, with the facts corrected and each group defined in one line (owner request). Smaller limits moved to the evidence review.
+- README and case study keep their earlier published wording, with only the inaccurate sentences corrected (owner decision).
 - 76 tests and 14 SQL checks pass. The owner republished the corrected workbook. Its buttons and filters were checked live and matched the data; screenshots replaced.
 - Open: owner republishes without "Rule with age"; new page 3 screenshot; make the repo public; `v1.0` tag.

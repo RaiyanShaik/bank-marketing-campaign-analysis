@@ -6,26 +6,32 @@
 
 ## In short
 
-1. **A simple rule beat a predictive model in the fairest test.** Call recent subscribers first, past refusals last, and mobile before landline. In 2010, calling the top 30% of each month's list this way found 44.6% of subscribers, against 37.7% for the model and 30.0% for random order.
-2. **The response rate alone misleads.** It rose from 19.5% in 2009 to 52.1% in 2010, but subscriptions fell by about half, on far fewer calls.
-3. **Past refusals are not warm leads.** They respond better than new people overall (14.2% against 8.8%), but worse than new people called in the same months (18.9%).
-4. **Recent subscribers may be worth more calls.** Their second and third calls brought 41.2 subscriptions per 100, against 36.2 for their first. This needs a test.
+- **A simple calling rule did at least as well as a predictive model.** Calling the top 30% of each month's list in rule order finds 41.2% of subscribers. The model finds 38.0% and random order 30.0%. In 2010, the fairest test, the rule found 44.6% and the model 37.7%.
+- **The response rate was the wrong headline.** It rose from 4.8% to 52.1%, yet 2010 brought about half of 2009's subscriptions.
+- **Recent subscribers may deserve more than one call.** Their second and third calls did better than their first.
 
-*Recent subscribers said yes to an earlier campaign and were last contacted within the past 27 days. Past refusals were contacted in an earlier campaign that did not succeed. New people were in no earlier campaign.*
+*Recent subscribers said yes to an earlier campaign and were last contacted within the past 27 days.*
 
 ## The business question
 
-The bank sells term deposits (savings locked away for a fixed period) by phone. It can't call everyone. Who should it call first, and how many subscribers does it miss?
+The bank sells term deposits by phone. How can it get more subscriptions from the calls it can afford to make?
+
+## The data
+
+The [UCI Bank Marketing](https://archive.ics.uci.edu/dataset/222/bank+marketing) file has one row per contact record: who the person is, their history with the bank, how they were called, and whether they subscribed. It has no dates and no customer IDs. The file is in date order, so years were inferred from the sequence of months.
+
+One record can cover several calls: 41,188 records took 105,754 calls and won 4,640 subscriptions.
 
 ## How the work was done
 
-- **Data:** one row per contact, covering 105,754 calls and 4,640 subscriptions. [Source: UCI](https://archive.ics.uci.edu/dataset/222/bank+marketing).
-- **Compare fairly:** response changed sharply over time, so groups were compared only with people called in the same month.
-- **Test on later data:** the model learned from the first 70% of records and was judged on the last 30%.
+1. **Build:** raw text was loaded unchanged, then typed, flagged and split into tables. What is known only after a call is stored separately, so it cannot leak into a model.
+2. **Compare fairly:** response changed sharply over time, so groups were compared only with people called in the same month.
+3. **Allow for shared days:** people called on one day share that day's luck. Intervals therefore treat whole days, not single people, as the unit.
+4. **Test on later data:** models learned from the first 70% of records and were judged once on the last 30%.
 
-## What I found
+## What we found
 
-### 1. Response rose while results shrank
+### 1. Response soared while results shrank
 
 | | Calls | Subscriptions | Response | Calls per subscription |
 |---|---|---|---|---|
@@ -33,57 +39,71 @@ The bank sells term deposits (savings locked away for a fixed period) by phone. 
 | 2009 | 24,320 | 2,228 | 19.5% | 10.9 |
 | 2010 (to November) | 3,921 | 1,073 | 52.1% | 3.7 |
 
-A manager shown only the response rate would call 2010 the best year.
+2008 used 73% of all calls for 29% of subscriptions. A manager shown only the response rate would call 2010 the best year.
 
-### 2. Recent subscribers respond best
+Busier calling days also had lower response: each doubling of a day's records went with about 20% lower odds of a yes. The pattern is clear in 2008 and 2009, not in 2010. Weaker lists on big days may explain it.
 
-| Who said yes | 2009 | 2010 |
-|---|---|---|
-| Recent subscribers | 56.8% | 77.0% |
-| New people | 18.7% | 44.8% |
-| Past refusals | 12.9% | 34.6% |
+### 2. History matters most
 
-Mobile also had about twice the odds of landline. Job, education and existing loans were of little or no use.
+Compared within the same month, against people never contacted before:
 
-### 3. A simple rule did the job of a model
+- **Recent subscribers** had 3.9 times the odds of subscribing. They are 3.3% of records and 19.3% of subscriptions, partly because most were called in good months.
+- **Past refusals** had 0.67 times the odds. They look better than new people overall (14.2% against 8.8%), but only because more of them were called in good months.
 
-Share of subscribers found across the full test period:
+Mobile had twice the odds of landline (1.98). Job, education and existing loans were of little or no use for targeting.
 
-| Part of each list called | Random | Model | Rule |
-|---|---|---|---|
-| 20% | 20.0% | 26.8% | 29.4% |
-| 30% | 30.0% | 38.0% | 41.2% |
-| 50% | 50.0% | 59.2% | 61.7% |
+### 3. A simple rule did at least as well as the model
+
+The rule: **recent subscribers first, past refusals last, mobile before landline among equals.**
+
+| Part of each month's list called | Random | Model | Rule | Missed by the rule |
+|---|---|---|---|---|
+| 20% | 20.0% | 26.8% | 29.4% | 70.6% |
+| 30% | 30.0% | 38.0% | 41.2% | 58.8% |
+| 50% | 50.0% | 59.2% | 61.7% | 38.3% |
 
 ![Subscribers found](figures/gains.png)
 
-The rule beat random order in all 18 test months. I wrote it after seeing every year, which favors it here, so 2010 is the fairer test: data up to 2009 already supported every part of it.
+The rule saves effort too. Its top 30% took 6.0 calls per subscription, against 8.6 in random order.
 
-Even so, calling half the list misses 38% of subscribers.
+The model was also unfit for forecasting: it predicted 8.6% response, and the actual rate was 24.6%. Retraining it monthly did not clearly beat the rule either.
 
-## What the bank should do
+I wrote the rule after seeing every year, which favors it in this table. 2010 is the fairest test, because data up to 2009 already supported every part of the rule.
 
-| Action | How to prove it |
-|---|---|
-| **Call in the order of the rule** | Call half of each list by the rule and half at random, for about 5 months (19 if the gain is half as large) |
-| **Try up to three calls to recent subscribers** | Compare one call with up to three, for about 6 months |
-| **Report calls and subscriptions beside the response rate** | No test needed |
+### 4. Repeat calls to recent subscribers look promising
 
-## What I got wrong
+In 2009 and 2010, a second or third call to a recent subscriber brought 41.2 subscriptions per 100 calls. Their first call brought 36.2, and a first call to a new person 11.2. Half of those who did not sign up got a single call; the file does not say why.
 
-I re-tested every finding before finishing. Two did not hold as written:
+## Recommendations
 
-- **"Call under-35s first."** It worked in 2009 and reversed in 2010.
-- **"Past subscribers are the best audience."** True only for recent ones, because everyone in that group had been contacted within 27 days.
+| Priority | Action | Evidence | How to prove it |
+|---|---|---|---|
+| 1 | Order every list by the rule | Strong for "refusals last" and "mobile first". "Recent subscribers first" rests mostly on 2009 and 2010 | Call half of each list in rule order and half in random order. About 5 months at 2009 volumes, or 19 if the gain is half as large |
+| 2 | Test calling recent subscribers up to three times | Promising. The bank may have called back those who sounded keenest | Randomly stop after one call or allow three. About 6 months, even if the gain is half as large |
+| 3 | Report calls and subscriptions beside the response rate | Direct from the data | No test needed |
+| 4 | Test before another mass push | An association only | Compare the results of extra calls on randomly chosen days |
+| 5 | Stop after ten calls | Calls after the tenth brought 0.5 subscriptions per 100. The bank made almost none after 2008 | Can be tested with action 2 |
+
+**Break-even:** a call pays if it costs less than the value of one deposit divided by calls per subscription. The bank must supply both figures.
+
+## What did not hold up
+
+- **Weekday.** Monday looked worse and Wednesday better until calls were grouped by day.
+- **Under-35s first.** They did better than ages 35 to 59 among new people in 2009, but worse in 2010.
+- **People aged 60 and over.** They looked promising, but the advantage appeared only among retired people.
+- **"Past subscribers" in general.** Everyone in that group had been contacted within 27 days, so the finding covers recent subscribers only.
+- **Economic indicators.** They made the model's overall ranking worse on later data.
 
 ## Limitations
 
-- These are patterns, not proof of cause: the bank chose who to call.
-- There are no call costs or deposit values, so profit can't be measured.
-- It is one bank during a financial crisis.
+- These are associations. Nobody was randomly assigned a channel, an order or a number of calls.
+- The rule was written after seeing all years, so the comparison with the model leans its way, except in 2010. It added almost nothing in 2008, when few people had a history.
+- Everyone in the file was called, so it cannot show who would have subscribed anyway.
+- There are no call costs or deposit values, so profit cannot be measured.
+- It is one bank during a financial crisis. Years and calling days are inferred.
 
-The [evidence review](EVIDENCE_REVIEW.md) grades every claim and lists the smaller limits.
+## See the work
 
-[SQL](../sql) · [Python](../python) · [Model card](model_card.md) · [Data dictionary](data_dictionary.md)
+[Evidence review](EVIDENCE_REVIEW.md) · [SQL](../sql) · [Python](../python) · [Model card](model_card.md) · [Data dictionary](data_dictionary.md) · [SQL results](sql_results.txt)
 
 *Data: Moro, S., Rita, P., & Cortez, P. (2014). Bank Marketing. UCI Machine Learning Repository. https://doi.org/10.24432/C5K306. CC BY 4.0.*
