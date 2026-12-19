@@ -8,6 +8,7 @@ Run with: make workbook
 
 import logging
 import tempfile
+import uuid
 import zipfile
 from pathlib import Path
 from xml.sax.saxutils import quoteattr
@@ -152,6 +153,11 @@ SOURCES = {name: Source(name) for name in (
     "targeting_gains", "targeting_deciles", "calibration", "call_list_plan")}
 
 
+def fixed_id(kind: str, name: str) -> str:
+    """A repeatable id for a sheet or its window, so page buttons know where to go."""
+    return "{" + str(uuid.uuid5(uuid.NAMESPACE_URL, f"{kind}/{name}")).upper() + "}"
+
+
 class Sheet:
     """One chart. Fields are (column, how) pairs."""
 
@@ -263,7 +269,8 @@ class Sheet:
             f"<breakdown value='auto' /></view><mark class='{self.mark}' />"
             f"<encodings>{encodings}</encodings>{line}{big}<style><style-rule element='mark'>"
             f"{labels}{paint}</style-rule></style></pane></panes>"
-            f"<rows>{shelf(self.rows)}</rows><cols>{shelf(self.cols)}</cols></table></worksheet>")
+            f"<rows>{shelf(self.rows)}</rows><cols>{shelf(self.cols)}</cols></table>"
+            f"<simple-id uuid='{fixed_id('sheet', self.name)}' /></worksheet>")
 
 
 SHARED = ("campaign_year", "history", "channel")
@@ -366,16 +373,27 @@ class Page:
             return (f"<formatted-text><run bold='{bold}' fontcolor='{color}' fontsize='{size}'>"
                     f"{content.replace('&', '&amp;')}</run></formatted-text>")
 
-        place(0, 0, 100, 7, "type='text'", text(self.title, 18, INK, "true"))
+        place(0, 0, 100, 6, "type='text'", text(self.title, 18, INK, "true"))
+        # Buttons to the other pages: Tableau Public shows hidden charts as tabs, so tabs stay off.
+        for position, page in enumerate(PAGES):
+            here = page is self
+            back, front = (INK, "#ffffff") if here else ("#e6e6e6", INK)
+            place(position * 18, 6, 17.5, 4, "type='dashboard-object'", (
+                f"<button action='tabdoc:goto-sheet window-id=&quot;{fixed_id('window', page.name)}&quot;' "
+                f"button-type='text'><button-visual-state><caption>{page.name}</caption>"
+                f"<button-caption-font-style fontcolor='{front}' fontsize='10' />"
+                f"<format attr='background-color' value='{back}' />"
+                "</button-visual-state></button>"))
         for name, x, y, w, h in self.charts:
-            place(x, y, w, h, f"name={q(name)} show-title='true'")
+            place(x, *self.below_buttons(y, h, w), f"name={q(name)} show-title='true'")
         for kind, name, column, mode, x, y, w, h in self.controls:
             sheet = BY_NAME[name]
             mode = f" mode='{mode}' show-all='false'" if mode else ""
-            place(x, y, w, h, f"name={q(name)} param='{sheet.ref((column, 'None'))}' type='{kind}'{mode}")
+            place(x, *self.below_buttons(y, h, w), f"name={q(name)} param='{sheet.ref((column, 'None'))}' type='{kind}'{mode}")
         if self.notes:
             heading, lines, *box = self.notes
-            place(*box, "type='text'", (
+            x, y, w, h = box
+            place(x, *self.below_buttons(y, h, w), "type='text'", (
                 f"<formatted-text><run bold='true' fontcolor='{INK}' fontsize='13'>{heading}&#10;</run>"
                 f"<run fontcolor='{INK}' fontsize='10'>{'&#10;&#10;'.join(lines)}</run></formatted-text>"))
         place(0, 92, 100, 8, "type='text'", text(f"{self.caption} {SOURCE}", 9, MUTED))
@@ -395,13 +413,21 @@ class Page:
         return (f"<dashboard name={q(self.name)}><style /><size maxheight='800' maxwidth='1200' "
                 f"minheight='800' minwidth='1200' /><datasources>{sources}</datasources>"
                 f"{dependencies}<zones><zone h='100000' id='2' type='layout-basic' w='100000' "
-                f"x='0' y='0'>{''.join(zones)}</zone></zones></dashboard>")
+                f"x='0' y='0'>{''.join(zones)}</zone></zones>"
+                f"<simple-id uuid='{fixed_id('sheet', self.name)}' /></dashboard>")
+
+    @staticmethod
+    def below_buttons(y: float, h: float, w: float) -> tuple[float, float, float]:
+        """Squeeze the space from 7 to 92% into 10.5 to 92%, leaving room for the buttons."""
+        scale = (92 - 10.5) / (92 - 7)
+        return 10.5 + (y - 7) * scale, w, h * scale
 
     def window(self, first: bool) -> str:
         views = "".join(f"<viewpoint name={q(c[0])}><zoom type='entire-view' /></viewpoint>"
                         for c in self.charts)
         return (f"<window class='dashboard'{' maximized=\"true\"' if first else ''} "
-                f"name={q(self.name)}><viewpoints>{views}</viewpoints><active id='-1' /></window>")
+                f"name={q(self.name)}><viewpoints>{views}</viewpoints><active id='-1' />"
+                f"<simple-id uuid='{fixed_id('window', self.name)}' /></window>")
 
 
 PAGES = [
@@ -455,17 +481,22 @@ PAGES = [
 
 def sheet_window(sheet: Sheet) -> str:
     edge = "".join(f"<strip size='31'><card type='{c}' /></strip>" for c in ("columns", "rows", "title"))
-    # Hidden, so readers see tabs for the three pages and not for every single chart.
+    # Hidden in the app. Tableau Public still lists hidden charts when its tabs are on.
     return (f"<window class='worksheet' hidden='true' name={q(sheet.name)}><cards><edge name='left'>"
             "<strip size='160'><card type='pages' /><card type='filters' /><card type='marks' />"
-            f"</strip></edge><edge name='top'>{edge}</edge></cards></window>")
+            f"</strip></edge><edge name='top'>{edge}</edge></cards>"
+            f"<simple-id uuid='{fixed_id('window', sheet.name)}' /></window>")
 
 
 def workbook() -> str:
     return (
         "<?xml version='1.0' encoding='utf-8' ?>\n"
         "<workbook source-build='0.0.0 (0000.0.0.0)' source-platform='mac' version='18.1' "
-        "xmlns:user='http://www.tableausoftware.com/xml/user'><preferences />"
+        "xmlns:user='http://www.tableausoftware.com/xml/user'>"
+        # Newer features must be declared before they are used: page buttons and fixed page ids.
+        "<document-format-change-manifest><BasicButtonObject /><BasicButtonObjectTextSupport />"
+        "<SheetIdentifierTracking /><WindowsPersistSimpleIdentifiers />"
+        "</document-format-change-manifest><preferences />"
         f"<datasources>{''.join(s.xml() for s in SOURCES.values())}</datasources>"
         f"<worksheets>{''.join(s.xml() for s in SHEETS)}</worksheets>"
         f"<dashboards>{''.join(p.xml() for p in PAGES)}</dashboards>"

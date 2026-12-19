@@ -94,3 +94,15 @@ def test_only_the_three_pages_show_as_tabs(layout):
     windows = layout.findall("windows/window")
     assert [w.get("name") for w in windows if w.get("hidden") != "true"] == [
         "Executive Overview", "Response Drivers", "Predictive Targeting"]
+
+
+def test_every_page_has_working_buttons_to_all_pages(layout):
+    """Tableau Public's tabs list every chart, so readers move between pages with these buttons."""
+    windows = {w.find("simple-id").get("uuid"): w.get("name") for w in layout.findall("windows/window")}
+    ids = [i.get("uuid") for i in layout.iter("simple-id")]
+    assert len(ids) == len(set(ids))
+    names = ["Executive Overview", "Response Drivers", "Predictive Targeting"]
+    for page in layout.findall("dashboards/dashboard"):
+        buttons = list(page.iter("button"))
+        assert [b.findtext("button-visual-state/caption") for b in buttons] == names
+        assert [windows[b.get("action").split('"')[1]] for b in buttons] == names

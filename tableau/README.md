@@ -101,5 +101,5 @@ At 30%, the model reaches 1,152 and random order 910. Random order needs 8.6 cal
 2. Click each filter once and check that every chart on the page responds.
 3. After publishing, click the filters again on the live page. A fault can appear there that the app does not show.
 4. Edit the workbook in Tableau only after the last `make workbook`, which overwrites it.
-5. Save with **File > Save to Tableau Public**. This makes the workbook and its data public.
+5. Save with **File > Save to Tableau Public**. This makes the workbook and its data public. Open the Executive Overview page first, so the site starts there. Keep **tabs turned off** in the site's settings: they list all 22 charts, even hidden ones. The buttons at the top of each page move between the three pages.
 6. Save a screenshot of each page in `screenshots/` as `1_overview.png`, `2_drivers.png` and `3_targeting.png`.
