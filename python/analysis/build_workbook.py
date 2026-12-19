@@ -455,7 +455,8 @@ PAGES = [
 
 def sheet_window(sheet: Sheet) -> str:
     edge = "".join(f"<strip size='31'><card type='{c}' /></strip>" for c in ("columns", "rows", "title"))
-    return (f"<window class='worksheet' name={q(sheet.name)}><cards><edge name='left'>"
+    # Hidden, so readers see tabs for the three pages and not for every single chart.
+    return (f"<window class='worksheet' hidden='true' name={q(sheet.name)}><cards><edge name='left'>"
             "<strip size='160'><card type='pages' /><card type='filters' /><card type='marks' />"
             f"</strip></edge><edge name='top'>{edge}</edge></cards></window>")
 

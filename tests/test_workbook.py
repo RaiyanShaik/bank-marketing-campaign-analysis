@@ -88,3 +88,9 @@ def test_page_text_matches_the_data(layout):
     past = shares[shares["segment"] == "Past subscriber"]
     assert len(past) == 3 and (past["record_share"] < 0.5).all()
     assert "most of the list is other people" in pages["Response Drivers"]
+
+
+def test_only_the_three_pages_show_as_tabs(layout):
+    windows = layout.findall("windows/window")
+    assert [w.get("name") for w in windows if w.get("hidden") != "true"] == [
+        "Executive Overview", "Response Drivers", "Predictive Targeting"]
