@@ -65,7 +65,7 @@ Colors: past subscriber blue `#257de0`, new person orange `#f47230`, past refusa
 | 2009 | 6% | 18% | 3.1 |
 | 2010 | 31% | 47% | 2.4 |
 
-**Title:** Past subscribers respond best, but there are too few to fill the call list
+**Title:** Past subscribers respond best, but most of the list is other people
 
 **Never compare groups across all years together.** Past subscribers would look better than they are (3% of contacts, 19% of subscriptions), because most were called in years when everyone responded well.
 
@@ -91,7 +91,7 @@ Colors: past subscriber blue `#257de0`, new person orange `#f47230`, past refusa
 | 30% | 3,707 | 1,252 | 1,782 | 342 | 6.0 |
 | 50% | 6,178 | 1,873 | 1,161 | 356 | 6.8 |
 
-At 30%, the model reaches 1,152 and random order 910. Random order needs 8.6 calls per yes at every size.
+At 30%, the model reaches 1,152 and random order 910. Random order needs 8.6 calls per yes at every size. The gain of 342 has a 95% interval of about 300 to 365: the rule's share found (39.9% to 42.0%, `docs/model/model_vs_rule.csv`) minus 30%, times 3,034 subscribers.
 
 **Title:** Calling the best 30% of the list first reaches about 340 more subscribers than random order
 

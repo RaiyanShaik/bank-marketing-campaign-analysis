@@ -418,7 +418,7 @@ PAGES = [
           ("filter", "Calls by month", "history", "", 84, 25, 16, 18),
           ("filter", "Calls by month", "channel", "", 84, 41, 16, 14)]),
     Page("Response Drivers",
-         "Past subscribers respond best, but there are too few to fill the call list",
+         "Past subscribers respond best, but most of the list is other people",
          "The bottom row compares groups within the chosen year, because response differed so much between "
          "years. Odds ratios compare people contacted in the same month; above 1 means more likely to "
          "subscribe. These are associations, not proof of cause.",
@@ -431,7 +431,8 @@ PAGES = [
     Page("Predictive Targeting",
          "Calling the best 30% of the list first reaches about 340 more subscribers than random order",
          "Numbers at the top are for the simple rule. Test period only: April 2009 to November 2010, 12,357 "
-         "people, 3,034 subscribers. The rule was written after seeing all years, which favors it, so its "
+         "people, 3,034 subscribers. At 30%, the gain over random order is 342, with a 95% interval of about "
+         "300 to 365. The rule was written after seeing all years, which favors it, so its "
          "true gain may be smaller. Call costs are not in the data, so profit is not shown.",
          [("People called", 0, 7, 16, 14), ("Subscribers reached", 16, 7, 16, 14),
           ("Subscribers missed", 32, 7, 16, 14), ("More than random order", 48, 7, 16, 14),

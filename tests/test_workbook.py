@@ -74,3 +74,17 @@ def test_shared_filters_belong_to_one_data_file(layout):
               if f.get("filter-group")}
     assert len(shared) == 5
     assert all(len(used[field]) == 1 for field in shared)
+
+
+def test_page_text_matches_the_data(layout):
+    pages = {p.get("name"): "".join(p.itertext()) for p in layout.findall("dashboards/dashboard")}
+    saved = pd.read_csv(ROOT / "docs/model/model_vs_rule.csv").set_index(["score", "metric"])
+    rule = saved.loc[("simple_rule", "capture_top_30")]
+    low, high = ((rule[end] - 0.30) * 3_034 for end in ("ci_low", "ci_high"))
+    assert low == pytest.approx(300, abs=5) and high == pytest.approx(365, abs=5)
+    assert "about 300 to 365" in pages["Predictive Targeting"]
+    # "Most of the list is other people" must hold in every year.
+    shares = pd.read_csv(ROOT / "tableau/exports/response_segments.csv")
+    past = shares[shares["segment"] == "Past subscriber"]
+    assert len(past) == 3 and (past["record_share"] < 0.5).all()
+    assert "most of the list is other people" in pages["Response Drivers"]
