@@ -32,10 +32,12 @@ analyze:
 	$(PYTHON) python/analysis/campaign_efficiency.py
 	$(PYTHON) python/analysis/audience_insights.py
 
-# Chooses, tests and saves the models, writes analytics.model_scores, then draws the figures.
+# Chooses, tests and saves the models, writes analytics.model_scores, then draws the figures
+# and re-tests the conclusions.
 model:
 	$(PYTHON) python/modeling/train.py
 	$(PYTHON) python/modeling/figures.py
+	$(PYTHON) python/analysis/evidence_review.py
 
 test:
 	.venv/bin/pytest -q

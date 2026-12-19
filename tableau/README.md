@@ -42,7 +42,7 @@ Colors: past subscriber blue `#257de0`, new person orange `#f47230`, past refusa
 | 2009 | 24,320 | 2,228 | 19.5% | 10.9 |
 | 2010 | 3,921 | 1,073 | 52.1% | 3.7 |
 
-**Title:** Response soared, but 2010 won fewer than half of 2009's subscriptions
+**Title:** Response soared, but 2010 won about half of 2009's subscriptions
 **Caption:** 2008 starts in May and 2010 ends in November. There are no records for September 2008, January and February 2009, or January and February 2010. Response rate = subscriptions ÷ contact records. One record can cover several calls.
 
 ## Page 2: Response Drivers
@@ -53,7 +53,7 @@ Colors: past subscriber blue `#257de0`, new person orange `#f47230`, past refusa
 |---|---|---|
 | Who says yes more often | `same_month_odds.csv` | `comparison` on Rows, `month_odds_ratio` on Columns, mark type **Circle**, color by `still_clear`. Reference line at 1. Put `day_ci_low` and `day_ci_high` in the tooltip. Sort by odds ratio |
 | Yes per 100 calls | `repeat_calls.csv` | `call_number` on Columns, `100 * SUM([subscriptions]) / SUM([calls])` on Rows, lines colored by `history`. Filter `year` to 2009 and 2010 |
-| Share of people contacted, Share of subscriptions, Calls needed per subscription | `response_segments.csv` | Three sheets. Filter `segment_type` = Contact history. `segment` on Rows; on Columns use `record_share`, `subscription_share`, and `SUM([calls]) / SUM([subscriptions])`. One single-value `year` filter moves all three, starting with 2010 |
+| Share of contacts, Share of subscriptions, Calls needed per subscription | `response_segments.csv` | Three sheets. Filter `segment_type` = Contact history. `segment` on Rows; on Columns use `record_share`, `subscription_share`, and `SUM([calls]) / SUM([subscriptions])`. One single-value `year` filter moves all three, starting with 2010 |
 
 **Check your numbers**
 
@@ -65,7 +65,7 @@ Colors: past subscriber blue `#257de0`, new person orange `#f47230`, past refusa
 | 2009 | 6% | 18% | 3.1 |
 | 2010 | 31% | 47% | 2.4 |
 
-**Title:** Past subscribers respond best, but most of the list is other people
+**Title:** Past subscribers respond best, but they are a minority of contacts
 
 **Never compare groups across all years together.** Past subscribers would look better than they are (3% of contacts, 19% of subscriptions), because most were called in years when everyone responded well.
 
@@ -78,14 +78,14 @@ Colors: past subscriber blue `#257de0`, new person orange `#f47230`, past refusa
 |---|---|
 | Five headline numbers | `call_list_plan.csv`, filtered to Simple rule. One sheet each: people called, subscribers reached, subscribers missed, more than random order, calls per yes |
 | Subscribers reached by each order | `call_list_plan.csv`: `approach` on Rows, `subscribers_reached` on Columns. One single-value `list_called` filter (20%, 30%, 50%) moves this chart and the five numbers |
-| Subscribers found | `targeting_gains.csv`: `share_called` on Columns and `recall` on Rows, both as **Dimension** and continuous. Lines colored by `approach`. Filter out Rule with age |
+| Subscribers found | `targeting_gains.csv`: `share_called` on Columns and `recall` on Rows, both as **Dimension** and continuous. Lines colored by `approach`. |
 | Lift by tenth of the list | `targeting_deciles.csv`: `step` on Columns, `lift` on Rows, bars. Single-value `approach` filter without "All". Reference line at 1 |
 | Forecast check | `calibration.csv`: `mean_predicted` on Columns, `actual_rate` on Rows, circles, 0 to 60% on both axes |
 | What to do | A text box with the recommended order, the two tests, and why not to use the model |
 
 **Check your numbers** (simple rule)
 
-| List called | People | Reached | Missed | More than random | Calls per yes |
+| List called | Contacts | Reached | Missed | More than random | Calls per yes |
 |---|---|---|---|---|---|
 | 20% | 2,471 | 893 | 2,141 | 286 | 5.6 |
 | 30% | 3,707 | 1,252 | 1,782 | 342 | 6.0 |

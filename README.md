@@ -6,10 +6,12 @@ An analysis of 41,188 phone campaign records from [a Portuguese bank](https://ar
 
 ## Key findings
 
-1. **A simple rule did at least as well as a predictive model.** Call past subscribers first, past refusals last, and mobile before landline. Calling the top 30% of each month's list this way finds 41.2% of subscribers, against 38.0% for the model and 30.0% for random order.
-2. **The response rate alone misleads.** It rose from 4.8% to 52.1%, but 2010 won fewer than half of 2009's subscriptions because the bank made far fewer calls.
+1. **A simple rule did at least as well as a predictive model.** Call recent subscribers first, past refusals last, and mobile before landline. Calling the top 30% of each month's list this way finds 41.3% of subscribers, against 38.0% for the model and 30.0% for random order. In 2010, the fairest test, it found 44.6% against the model's 37.7%.
+2. **The response rate alone misleads.** It rose from 4.8% to 52.1%, but 2010 won about half of 2009's subscriptions, on far fewer calls.
 3. **Past refusals are not warm leads.** They respond better than new people overall (14.2% against 8.8%), but worse within the same month (odds ratio 0.67, 95% interval 0.60–0.75).
-4. **Past subscribers deserve more calls.** Their second and third calls brought 41.2 subscriptions per 100, yet half of those who did not sign up got only one call.
+4. **Recent subscribers may deserve more calls.** Their second and third calls brought 41.2 subscriptions per 100, against 36.2 for their first. The bank may have called back the keenest, so test it first.
+
+*Recent subscribers said yes to an earlier campaign and were last contacted within the past 27 days.*
 
 **[Open the interactive dashboards on Tableau Public](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ExecutiveOverview)**
 
@@ -17,13 +19,13 @@ An analysis of 41,188 phone campaign records from [a Portuguese bank](https://ar
 
 ![Share of subscribers found](docs/figures/gains.png)
 
-**Read the full story: [case study](docs/CASE_STUDY.md).** Recommendations there come with the experiment needed to prove them, because these findings are associations, not proof of cause.
+**Read the full story: [case study](docs/CASE_STUDY.md).** Recommendations there come with the experiment needed to prove them, because these findings are associations, not proof of cause. The [evidence review](docs/EVIDENCE_REVIEW.md) grades every claim and lists what I withdrew.
 
 ## What is in this repo
 
 | Part | Where |
 |---|---|
-| SQL: three data layers, 14 data checks, 11 analysis files | [`sql/`](sql) |
+| SQL: three data layers, 14 data checks, 12 analysis files | [`sql/`](sql) |
 | Python: statistics, models, robustness checks, test plans | [`python/`](python) |
 | Model card: design, test results, drift, why not to deploy it | [`docs/model_card.md`](docs/model_card.md) |
 | Tableau workbook with three dashboards, screenshots and guide | [`tableau/`](tableau) |

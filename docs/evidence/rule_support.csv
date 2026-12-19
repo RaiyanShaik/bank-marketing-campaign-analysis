@@ -1,0 +1,4 @@
+comparison,records,count,yes,rate,other_count,other_rate,month_odds_ratio,ci_low,ci_high
+past subscribers vs new,2008-2009,725,395,0.5448,34720,0.07958,3.71,3.001,4.496
+past refusals vs new,2008-2009,3685,409,0.111,34720,0.07958,0.68,0.5942,0.7707
+mobile vs landline,2008-2009,24474,2890,0.1181,14656,0.04619,1.591,1.383,1.918

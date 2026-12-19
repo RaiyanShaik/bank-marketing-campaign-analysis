@@ -1,0 +1,4 @@
+comparison,records,count,yes,rate,other_count,other_rate,month_odds_ratio,ci_low,ci_high
+"under 35 vs 35 to 59, 2008",new people,8827,480,0.05438,17956,0.04578,1.148,1.045,1.269
+"under 35 vs 35 to 59, 2009",new people,3332,691,0.2074,3996,0.1517,1.43,1.226,1.643
+"under 35 vs 35 to 59, 2010",new people,398,159,0.3995,307,0.5016,0.7038,0.5237,0.9446
