@@ -11,6 +11,10 @@ An analysis of 41,188 phone campaign records from [a Portuguese bank](https://ar
 3. **Past refusals are not warm leads.** They respond better than new people overall (14.2% against 8.8%), but worse within the same month (odds ratio 0.67, 95% interval 0.60–0.75).
 4. **Past subscribers deserve more calls.** Their second and third calls brought 41.2 subscriptions per 100, yet half of those who did not sign up got only one call.
 
+**[Open the interactive dashboards on Tableau Public](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ExecutiveOverview)**
+
+[![Response Drivers dashboard](tableau/screenshots/2_drivers.png)](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ExecutiveOverview)
+
 ![Share of subscribers found](docs/figures/gains.png)
 
 **Read the full story: [case study](docs/CASE_STUDY.md).** Recommendations there come with the experiment needed to prove them, because these findings are associations, not proof of cause.
@@ -22,7 +26,7 @@ An analysis of 41,188 phone campaign records from [a Portuguese bank](https://ar
 | SQL: three data layers, 14 data checks, 11 analysis files | [`sql/`](sql) |
 | Python: statistics, models, robustness checks, test plans | [`python/`](python) |
 | Model card: design, test results, drift, why not to deploy it | [`docs/model_card.md`](docs/model_card.md) |
-| Dashboard files and build guide (workbook not yet published) | [`tableau/`](tableau) |
+| Tableau workbook with three dashboards, screenshots and guide | [`tableau/`](tableau) |
 | Data dictionary and metric definitions | [`docs/data_dictionary.md`](docs/data_dictionary.md) |
 | Saved results | [`docs/`](docs) |
 
@@ -41,7 +45,7 @@ Needs Docker and Python 3.12. Download the data ([`data/README.md`](data/README.
 ```bash
 make setup db-up
 make load transform validate
-make analyze model export
+make analyze model export workbook
 make test
 ```
 

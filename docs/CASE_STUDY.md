@@ -2,6 +2,8 @@
 
 **A Portuguese bank · 41,188 phone campaign records · May 2008 to November 2010 · PostgreSQL, Python, Tableau**
 
+[Interactive dashboards on Tableau Public](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ExecutiveOverview)
+
 ## In short
 
 - **A simple calling rule did at least as well as a predictive model.** Calling the top 30% of each month's list in rule order finds 41.2% of subscribers. The model finds 38.0% and random order 30.0%.

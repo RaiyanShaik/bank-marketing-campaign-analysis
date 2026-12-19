@@ -1,4 +1,4 @@
-.PHONY: setup db-up load validate transform analyze model export test all
+.PHONY: setup db-up load validate transform analyze model export workbook test all
 
 # Runs SQL files inside the database container, so psql is not needed on the host.
 PSQL = docker compose exec -T db sh -c 'psql -X -q -v ON_ERROR_STOP=1 -P pager=off -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
@@ -44,4 +44,8 @@ test:
 export:
 	$(PYTHON) python/analysis/export_tableau.py
 
-all: setup db-up load transform validate analyze model export test
+# The Tableau workbook, built from those files.
+workbook:
+	$(PYTHON) python/analysis/build_workbook.py
+
+all: setup db-up load transform validate analyze model export workbook test
