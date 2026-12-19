@@ -1,0 +1,4 @@
+comparison,group_records,group_response_pct,other_response_pct,raw_odds_ratio,month_odds_ratio,ci_low,ci_high,p_value,months_used
+Previous subscribers vs never contacted,50,14,5.545,2.773,1.348,0.569,3.192,0.4996,3
+Previous refusals vs never contacted,952,5.882,5.545,1.065,0.5588,0.4131,0.7559,0.0001357,5
+Cellular vs telephone,15038,6.989,4.024,1.792,1.305,1.036,1.644,0.02222,7
