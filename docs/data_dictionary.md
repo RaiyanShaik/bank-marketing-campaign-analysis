@@ -66,3 +66,26 @@ Source definitions come from `bank-additional-names.txt`, delivered with the dat
 | `analytics.fct_campaign_outcomes` | Contact record, information known after the call |
 | `analytics.mart_campaign_performance` | Period × channel |
 | `analytics.mart_customer_response` | Segment type × segment value. Contacts repeat across segment types, so never add across types. |
+| `analytics.model_scores` | Contact record, test period only (12,357 rows). Written by `make model`. |
+
+## `analytics.model_scores`
+
+| Column | Meaning |
+|---|---|
+| `contact_id` | Joins one-to-one to the facts |
+| `model_name` | The model chosen on training rows |
+| `score` | Predicted chance of subscribing. Use it for order only: it is far too low as a probability. |
+| `month_decile` | Place in that month's list by model score, 1 = call first |
+| `rule_decile` | The same, by the simple rule |
+| `above_threshold` | Score at or above the best-F1 threshold from training |
+
+Tied scores are placed at random with a fixed seed. This matters for the rule, which has only six levels, so counts by `rule_decile` differ slightly from the exact expected values in `docs/model/deciles.csv`.
+
+## Model metrics
+
+| Metric | Definition |
+|---|---|
+| Same-month AUC | Chance that a subscriber is ranked above a non-subscriber from the same month; 0.5 is chance |
+| Share found (recall, capture) | Subscribers among the people called ÷ all subscribers |
+| Brier score | Average squared gap between prediction and outcome; lower is better |
+| Cramér's V | Strength of a link, 0 to 1, corrected for chance. The same-month version averages over months. |

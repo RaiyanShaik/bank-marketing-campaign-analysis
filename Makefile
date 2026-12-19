@@ -28,12 +28,18 @@ analyze:
 	cat sql/analysis/*.sql | $(PSQL) > docs/sql_results.txt
 	@echo "Saved docs/sql_results.txt"
 	$(PYTHON) python/analysis/significance.py
+	$(PYTHON) python/analysis/eda.py
+
+# Chooses, tests and saves the models, writes analytics.model_scores, then draws the figures.
+model:
+	$(PYTHON) python/modeling/train.py
+	$(PYTHON) python/modeling/figures.py
 
 test:
 	.venv/bin/pytest -q
 
-# Not built yet: these fail on purpose until each step exists.
-model export:
+# Not built yet: fails on purpose until Day 4.
+export:
 	@echo "make $@: not implemented yet" && exit 1
 
 all: setup db-up load transform validate analyze model export test

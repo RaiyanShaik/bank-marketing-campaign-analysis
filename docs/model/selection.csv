@@ -1,0 +1,19 @@
+model,features,settings,mean_same_month_auc,auc_fold_1,auc_fold_2,auc_fold_3,auc_fold_4,threshold
+boosting,customer,"{'max_leaf_nodes': 4, 'max_iter': 100}",0.5289,0.5095,0.4755,0.495,0.6355,0.02862
+logistic,customer,{'alpha': 1},0.5288,0.546,0.4898,0.4703,0.6091,0.0215
+logistic,customer_economy,{'alpha': 100},0.5269,0.5086,0.4847,0.5215,0.5926,0.000971
+logistic,customer,{'alpha': 100},0.5262,0.5075,0.4841,0.5157,0.5976,0.03268
+boosting,customer,"{'max_leaf_nodes': 8, 'max_iter': 100}",0.5261,0.4943,0.4833,0.5018,0.6248,0.02662
+logistic,customer,{'alpha': 10},0.5242,0.5025,0.4876,0.5036,0.603,0.0202
+boosting,customer,"{'max_leaf_nodes': 16, 'max_iter': 100}",0.5229,0.5023,0.4757,0.4959,0.6178,0.02682
+logistic,customer_economy,{'alpha': 1},0.5221,0.548,0.4875,0.4738,0.579,3.69e-06
+boosting,customer,"{'max_leaf_nodes': 4, 'max_iter': 300}",0.5215,0.4999,0.4708,0.486,0.6293,0.02417
+logistic,customer_economy,{'alpha': 10},0.5189,0.506,0.4874,0.505,0.5771,1.82e-05
+boosting,customer,"{'max_leaf_nodes': 8, 'max_iter': 300}",0.5187,0.4901,0.468,0.503,0.6136,0.04737
+boosting,customer,"{'max_leaf_nodes': 16, 'max_iter': 300}",0.5126,0.502,0.4661,0.4981,0.5842,0.02869
+boosting,customer_economy,"{'max_leaf_nodes': 4, 'max_iter': 100}",0.5111,0.5294,0.414,0.4787,0.6222,0.02685
+boosting,customer_economy,"{'max_leaf_nodes': 8, 'max_iter': 100}",0.511,0.5327,0.4193,0.464,0.6281,0.0393
+boosting,customer_economy,"{'max_leaf_nodes': 8, 'max_iter': 300}",0.5101,0.5311,0.4225,0.4773,0.6096,0.04036
+boosting,customer_economy,"{'max_leaf_nodes': 4, 'max_iter': 300}",0.5089,0.5323,0.4171,0.4642,0.6219,0.02157
+boosting,customer_economy,"{'max_leaf_nodes': 16, 'max_iter': 100}",0.5068,0.5335,0.4254,0.4481,0.6201,0.03939
+boosting,customer_economy,"{'max_leaf_nodes': 16, 'max_iter': 300}",0.4913,0.5404,0.4254,0.4378,0.5615,0.02803

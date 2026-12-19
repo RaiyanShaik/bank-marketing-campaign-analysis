@@ -1,0 +1,21 @@
+score,metric,estimate,ci_low,ci_high
+logistic_retrained,same_month_auc,0.5914,0.57,0.613
+logistic_retrained,capture_top_20,0.2956,0.2837,0.3083
+logistic_retrained,capture_top_30,0.412,0.3964,0.4262
+logistic_retrained,capture_top_50,0.6003,0.5847,0.6152
+boosting_retrained,same_month_auc,0.5919,0.5709,0.614
+boosting_retrained,capture_top_20,0.2947,0.2809,0.307
+boosting_retrained,capture_top_30,0.4053,0.3917,0.4196
+boosting_retrained,capture_top_50,0.6071,0.5914,0.6211
+simple_rule,same_month_auc,0.5938,0.5768,0.6144
+simple_rule,capture_top_20,0.2951,0.2859,0.3044
+simple_rule,capture_top_30,0.4145,0.4026,0.4239
+simple_rule,capture_top_50,0.6181,0.6063,0.6296
+logistic_retrained minus simple_rule,same_month_auc,-0.002449,-0.02493,0.02035
+logistic_retrained minus simple_rule,capture_top_20,0.000562,-0.007681,0.01092
+logistic_retrained minus simple_rule,capture_top_30,-0.002519,-0.01232,0.009545
+logistic_retrained minus simple_rule,capture_top_50,-0.01772,-0.03194,-0.004096
+boosting_retrained minus simple_rule,same_month_auc,-0.001958,-0.02769,0.0221
+boosting_retrained minus simple_rule,capture_top_20,-0.0004136,-0.01008,0.009326
+boosting_retrained minus simple_rule,capture_top_30,-0.009277,-0.01961,0.00366
+boosting_retrained minus simple_rule,capture_top_50,-0.01101,-0.02591,0.002605
