@@ -2,16 +2,16 @@
 
 **Who should a bank call first, and how many subscribers does it miss if it can't call everyone?**
 
-An analysis of 41,188 phone campaign records from [a Portuguese bank](https://archive.ics.uci.edu/dataset/222/bank+marketing) (2008–2010), using PostgreSQL, Python and Tableau.
+An analysis of 41,188 phone campaign records from [a Portuguese bank](https://archive.ics.uci.edu/dataset/222/bank+marketing) (2008–2010), using PostgreSQL, Python and Tableau. The bank was selling term deposits: savings locked away for a fixed period.
 
 ## What I found
 
-1. **The response rate was misleading.** It rose from 4.8% to 52.1%, but calls fell 95% and 2010 won about half of 2009's subscriptions.
-2. **Recent subscribers were the most responsive group.** They had 3.9 times the odds of new people called in the same month, and led in both 2009 and 2010. "Recent" matters: all had been contacted within the previous 27 days.
-3. **A simple calling order beat random order.** The first 30% of each month's list held 41% of subscribers, against 30% at random. In 2010, the fairest test, it also beat my model: 44.6% against 37.7%.
-4. **The model could not forecast.** It predicted 8.6% response; the actual rate was 24.6%.
+1. **A simple calling rule beat my predictive model in the fairest test.** Call people who said yes to the bank's last campaign first, people who said no last, and mobile numbers before landlines. In 2010, calling the first 30% of each month's list in this order found 44.6% of all subscribers, against 37.7% for the model and 30.0% for calling in random order.
+2. **A better response rate hid a smaller result.** From 2009 to 2010, the share of contacts who subscribed rose from 19.5% to 52.1%, but subscriptions fell by about half, from 2,228 to 1,073. The bank had made 84% fewer calls. Judge a campaign by its subscriptions and calls, not its rate alone.
+3. **People who said yes to the last campaign are the best to call first.** In 2010, 77% of them subscribed to a term deposit when called again, against 45% of people never contacted before. All had been contacted within the previous 27 days, so this may not hold for older customers.
+4. **People who said no to the last campaign are not warm leads.** They seem better than new people overall (14.2% subscribed, against 8.8%), but only because more of them were called in good months. New people called in those same months did better (18.9%).
 
-**What I would do:** call recent subscribers first, past refusals last, and mobile before landline. Test it against random order before a full rollout.
+**What I would do:** test this calling order against random order before using it on every list, and report calls and subscriptions next to the response rate.
 
 **[Open the interactive dashboards on Tableau Public](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ExecutiveOverview)**
 
@@ -25,8 +25,8 @@ An analysis of 41,188 phone campaign records from [a Portuguese bank](https://ar
 
 I re-tested every finding before finishing, and withdrew or narrowed the ones that failed:
 
-- **"Call under-35s first."** It held in 2009 and reversed in 2010. Pooling the two years had hidden that.
-- **"Past subscribers are the best audience."** True only for recent ones. I had the days-since-contact field from the start and did not check what it said about the group.
+- **"Call people under 35 first."** Among people never contacted before, they did better than ages 35 to 59 in 2009 but worse in 2010. Combining the two years had hidden that.
+- **"Past subscribers are the best people to call."** True only for recent ones. I had the days since last contact from the start, and did not check what it said about the group.
 
 The [evidence review](docs/EVIDENCE_REVIEW.md) grades every claim. These are patterns in past campaigns, not proof of cause, so each recommendation comes with the test that would prove it.
 

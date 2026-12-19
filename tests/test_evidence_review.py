@@ -54,3 +54,19 @@ def test_recent_refusals_are_an_exception():
     table = pd.read_csv(SAVED / "recent_contact.csv").set_index("comparison")
     assert table.loc["recent refusals vs new", "count"] == 142
     assert table["ci_low"].min() > 1
+
+
+def test_numbers_by_group_and_year_in_the_case_study(contacts):
+    late = contacts[contacts["contact_year"] > 2008]
+    rates = (100 * late.groupby(["poutcome", "contact_year"])["subscribed"].mean()).round(1)
+    assert rates["success"].tolist() == [56.8, 77.0]
+    assert rates["nonexistent"].tolist() == [18.7, 44.8]
+    assert rates["failure"].tolist() == [12.9, 34.6]
+    calls = contacts.groupby("contact_year")["campaign"].sum()
+    assert round(100 * (1 - calls[2010] / calls[2009])) == 84
+    # Subscriptions per 100 calls, for new people in 2009 and 2010.
+    new = late[late["poutcome"] == "nonexistent"]
+    won = new[new["subscribed"] == 1]["campaign"]
+    made = lambda first, last: new["campaign"].clip(upper=last).sub(first - 1).clip(lower=0).sum()
+    assert round(100 * won.between(2, 3).sum() / made(2, 3), 1) == 10.0
+    assert round(100 * (won > 3).sum() / made(4, 999), 1) == 5.8
