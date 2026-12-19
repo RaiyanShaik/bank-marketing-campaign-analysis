@@ -33,7 +33,7 @@ An odds ratio of 1 means no difference; 2 means double the odds of subscribing. 
 
 Economic conditions and month-to-month changes were also analyzed. They are background for forecasts rather than something marketing can act on, and they rest on only 26 months.
 
-Further evidence: `docs/daily_volume.csv`, `docs/rule_test_plan.csv` and `docs/weekday_check.csv`.
+Further evidence: `docs/new_people_by_age.csv`, `docs/rule_with_age.csv`, `docs/repeat_calls.csv`, `docs/daily_volume.csv`, `docs/rule_test_plan.csv` and `docs/weekday_check.csv`.
 
 Evidence: [`docs/sql_results.txt`](docs/sql_results.txt), [`docs/same_month_comparisons.csv`](docs/same_month_comparisons.csv) and [`docs/adjusted_odds_ratios.csv`](docs/adjusted_odds_ratios.csv), all produced by `make analyze`.
 
@@ -67,11 +67,29 @@ Evidence: [`docs/sql_results.txt`](docs/sql_results.txt), [`docs/same_month_comp
 - **Ordering the list helps, but modestly.** Calling half the list still misses more than a third of subscribers.
 - **Do not forecast volume with the model.** It predicted 8.6% response; the actual rate was 24.6%. Retraining monthly narrows this gap but does not clearly beat the rule.
 - **Caution:** the rule was written after seeing all years, so the comparison leans its way. See the test plan below.
-- **The rule needs contact history.** It added almost nothing in 2008 (5.0% against 4.8% for random order), when nearly everyone was new. New people are 86% of all records, and the rule sorts them only by channel.
+- **The rule needs contact history.** It added almost nothing in 2008 (5.0% against 4.8% for random order), when nearly everyone was new. New people are 86% of all records, and the rule sorts them only by channel. Age helps: see the next section.
 
 Details: [`docs/model_card.md`](docs/model_card.md).
 
 Timing also explains most of the link between previous outcome and response: Cramér's V falls from 0.32 overall to 0.12 within the same month ([`docs/trait_associations.csv`](docs/trait_associations.csv)).
+
+## Two ways to improve the rule
+
+**1. Sort new people by age.** New people are 86% of records, and the rule ordered them only by channel. Compared with ages 35 to 59 in the same month, new people under 35 had higher odds of a yes (1.22, 1.12 to 1.32), and the gap appears in 2008 and in 2009–2010 separately. Those aged 60 and over did too (1.31, 1.04 to 1.59), though this is clear only when all years are combined.
+
+Calling these two groups first among new people raises the share of subscribers found in the top 30% of the list from 41.2% to 43.2% (gain of 1.9 points, 0.6 to 2.7).
+
+**2. Do not give up on past subscribers after one call.** In 2009–2010:
+
+| Call to a past subscriber | Yes per 100 calls | Same-month odds against a first call to a new person |
+|---|---|---|
+| First | 36.2 | 2.49 (2.08–2.92) |
+| Second or third | 41.2 | 3.23 (2.76–3.89) |
+| Fourth or later | 23.2 | 1.54 (1.14–2.18) |
+
+A first call to a new person brought 11.2. Yet of the 447 past subscribers who did not sign up, 225 (50.3%) got only one call. Test at least three calls for past subscribers instead of one limit for everyone.
+
+Both are ideas to test. The age groups were chosen after seeing this data, including the test period, and the bank may have kept calling the people who seemed most interested.
 
 ## How to prove the rule works
 
@@ -88,6 +106,8 @@ Split each month's list at random in two. Call one half in rule order and the ot
 Plan for half the gain, because the rule was written after seeing this data. (80% power, 5% significance.)
 
 ## What we checked and rejected
+
+**Time since the last campaign, and number of earlier contacts.** Neither showed a clear difference, among past subscribers and past refusals respectively (exploratory check, not part of the pipeline).
 
 **Best weekday.** Monday looked worse and Wednesday better, but people called on the same day share that day's luck. Once grouped by calling day, no weekday differs clearly from Friday. The main findings above pass the same check ([`docs/calling_day_check.csv`](docs/calling_day_check.csv)).
 

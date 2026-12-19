@@ -51,7 +51,7 @@ FORMULA = (
 def load_contacts() -> pd.DataFrame:
     """One row per contact record, with its outcome."""
     frame = pd.read_sql(
-        """SELECT c.contact_id, c.period_month::TEXT AS period, c.contact, c.poutcome, c.job, c.age_band,
+        """SELECT c.contact_id, c.period_month::TEXT AS period, c.contact, c.poutcome, c.job, c.age, c.age_band,
                   c.education, c.marital, c.credit_default, c.housing, c.loan,
                   c.day_of_week, o.campaign, o.subscribed
            FROM analytics.fct_campaign_contacts AS c

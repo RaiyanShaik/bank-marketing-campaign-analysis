@@ -1,0 +1,6 @@
+comparison,count,yes,rate,other_count,other_rate,month_odds_ratio,ci_low,ci_high
+"Past subscriber, call 1 vs new person, call 1",1338,485,0.3625,8607,0.112,2.494,2.08,2.919
+"Past subscriber, calls 2-3 vs new person, call 1",871,359,0.4122,8607,0.112,3.227,2.763,3.891
+"Past subscriber, calls 4+ vs new person, call 1",203,47,0.2315,8607,0.112,1.539,1.14,2.175
+"Past subscriber, calls 2-3 vs own call 1",871,359,0.4122,1338,0.3625,1.289,1.109,1.576
+"Past subscriber, calls 4+ vs own call 1",203,47,0.2315,1338,0.3625,0.5849,0.4242,0.8813
