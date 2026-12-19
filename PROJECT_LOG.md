@@ -72,13 +72,14 @@
 - Recomputed the headline numbers from the raw file with separate code; all matched. Then re-tested every finding and recommendation. Grades: `docs/EVIDENCE_REVIEW.md`.
 - **Withdrawn:** under-35s first (reversed in 2010); "the bank gave up early" (no reason for stopping is recorded); the ten-call limit as a saving (97% of those calls were in 2008).
 - **Corrected:** 2010 won about half of 2009's subscriptions, not "fewer than half", once both cover the same months. Over-60s: the advantage appeared only among retired people, which is a pattern, not a cause.
-- **Rule against model:** the parts supported by training records alone lose to the model at 20% and 30%. On 2010 alone, with all three parts already supported by 2008-2009 data, the rule wins: 44.6% against 37.7%.
+- **Rule against model:** the parts supported by training records alone lose to the model at 20% and 30%. On 2010 alone, with all three parts already supported by 2008-2009 data, the rule finds 44.6%. **Corrected the same day:** the 37.7% first reported for the model was unfair, because it stopped learning in April 2009. Retrained on 2008-2009 it finds 43.5%, nearly level.
 - **New limit:** every past subscriber was last contacted within 27 days (median 5), so the advice covers recent subscribers only.
 - **Exception to "refusals last":** the 142 who refused within the previous month did better than new people (odds ratio 1.87).
 - Removed the withdrawn "Rule with age" from the lift filter on page 3. Every other dashboard number is unchanged.
 - README and case study keep their earlier published wording, with only the inaccurate sentences corrected (owner decision).
 - Rounding fixed: the rule finds 41.3% at the top 30% (41.254%), not 41.2%, and misses 58.7%.
-- 76 tests and 14 SQL checks pass. The owner republished the corrected workbook. Its buttons and filters were checked live and matched the data; screenshots replaced.
+- 80 tests and 14 SQL checks pass. The owner republished the corrected workbook. Its buttons and filters were checked live and matched the data; screenshots replaced.
 - Owner republished without "Rule with age" on 2026-12-19 at 04:04. Page buttons and a sample of filters checked live; numbers match. Screenshots replaced.
 - Case study opening now states the rule and the gain of about 340 subscribers (owner approved).
-- Open: make the repo public; `v1.0` tag.
+- Full rerun from the raw file reproduced every saved result. It led to the fair 2010 comparison above, and to two checks that support the rule: it beats random order without recent subscribers (35.4% at the top 30%, all 18 months), and recent subscribers respond as well 6 to 27 days after contact as within 5.
+- Open: owner republishes page 3 with the fair comparison; new screenshot; make the repo public; `v1.0` tag.

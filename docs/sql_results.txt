@@ -342,3 +342,12 @@
              3.3 |                 19.3 |                            12.0 |                97.5 |                  30.5
 (1 row)
 
+=== 12h. Do recent subscribers respond only in the first few days? ===
+ contact_year | since_last_contact | contacts | response_rate 
+--------------+--------------------+----------+---------------
+         2009 | 0-5 days           |      426 |          58.7
+         2009 | 6-27 days          |      264 |          53.8
+         2010 | 0-5 days           |      244 |          77.5
+         2010 | 6-27 days          |      404 |          76.7
+(4 rows)
+

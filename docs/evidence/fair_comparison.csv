@@ -1,0 +1,13 @@
+score,metric,estimate,ci_low,ci_high
+rule,same_month_auc,0.7105,0.6884,0.7324
+rule,capture_top_20,0.3,0.2858,0.3137
+rule,capture_top_30,0.4457,0.423,0.459
+rule,capture_top_50,0.6616,0.6414,0.6801
+model to 2009,same_month_auc,0.6925,0.6666,0.7142
+model to 2009,capture_top_20,0.2926,0.2765,0.3051
+model to 2009,capture_top_30,0.4352,0.4091,0.4501
+model to 2009,capture_top_50,0.6202,0.5987,0.6434
+rule minus model to 2009,same_month_auc,0.01799,-0.002703,0.03964
+rule minus model to 2009,capture_top_20,0.007337,-0.001333,0.01999
+rule minus model to 2009,capture_top_30,0.01042,0.0009134,0.02361
+rule minus model to 2009,capture_top_50,0.04133,0.01972,0.06128

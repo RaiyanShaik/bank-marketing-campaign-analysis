@@ -88,3 +88,15 @@ SELECT ROUND(100 * AVG(past::INT), 1)                                     AS pct
        ROUND(100 * AVG((contact_year > 2008)::INT) FILTER (WHERE past), 1)     AS pct_past_after_2008,
        ROUND(100 * AVG((contact_year > 2008)::INT) FILTER (WHERE NOT past), 1) AS pct_others_after_2008
 FROM months;
+
+\echo '=== 12h. Do recent subscribers respond only in the first few days? ==='
+-- Marketing decision: whether a second yes looks like the tail end of the same sale.
+SELECT c.contact_year,
+       CASE WHEN c.pdays <= 5 THEN '0-5 days' ELSE '6-27 days' END AS since_last_contact,
+       COUNT(*)                            AS contacts,
+       ROUND(100 * AVG(o.subscribed), 1)   AS response_rate
+FROM analytics.fct_campaign_contacts AS c
+JOIN analytics.fct_campaign_outcomes AS o USING (contact_id)
+WHERE c.poutcome = 'success' AND c.contact_year > 2008
+GROUP BY 1, 2
+ORDER BY 1, 2;

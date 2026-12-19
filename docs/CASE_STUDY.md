@@ -6,7 +6,7 @@
 
 ## In short
 
-- **A simple calling rule did at least as well as a predictive model.** Call recent subscribers first, past refusals last, and mobile before landline. Calling the top 30% of each month's list this way finds 41.3% of subscribers, about 340 more than random order over the 18 test months. The model finds 38.0% and random order 30.0%. In 2010, the fairest test, the rule found 44.6% and the model 37.7%.
+- **A simple calling rule did at least as well as a predictive model.** Call recent subscribers first, past refusals last, and mobile before landline. Calling the top 30% of each month's list this way finds 41.3% of subscribers, about 340 more than random order over the 18 test months. The model finds 38.0% and random order 30.0%. In 2010, with both using data up to 2009, the two were nearly level: 44.6% for the rule and 43.5% for the model.
 - **The response rate alone misleads.** It rose from 4.8% to 52.1%, yet 2010 brought about half of 2009's subscriptions.
 - **Recent subscribers may deserve more than one call.** Their second and third calls did better than their first.
 
@@ -68,7 +68,9 @@ The rule saves effort too. Its top 30% took 6.0 calls per subscription, against 
 
 The model was also unfit for forecasting: it predicted 8.6% response, and the actual rate was 24.6%. Retraining it monthly did not clearly beat the rule either.
 
-I wrote the rule after seeing every year, which favors it in this table. 2010 is the fairest test, because data up to 2009 already supported every part of the rule.
+I wrote the rule after seeing every year, which favors it in this table. The model in the table also stopped learning in April 2009. The fairest test gives both the same information: data up to the end of 2009, judged on 2010. There the rule found 44.6% of subscribers in the top 30% and the model 43.5%. The rule is the better choice because it is simpler and needs no retraining, not because it finds many more.
+
+The rule does not depend only on recent subscribers. With them taken off the lists, it still found 35.4% at the top 30%, ahead of random order in all 18 test months.
 
 ### 4. Repeat calls to recent subscribers look promising
 
@@ -97,9 +99,9 @@ In 2009 and 2010, a second or third call to a recent subscriber brought 41.2 sub
 ## Limitations
 
 - These are associations. Nobody was randomly assigned a channel, an order or a number of calls.
-- The rule was written after seeing all years, so the comparison with the model leans its way, except in 2010. It added almost nothing in 2008, when few people had a history.
+- The rule was written after seeing all years, so the comparison with the model leans its way. The 2010 test above removes most of that advantage. The rule added almost nothing in 2008, when few people had a history.
 - "Refusals last" has an exception: 142 people contacted within the past month had refused, yet did better than new people. The group is small.
-- Half of the recent subscribers had been contacted within five days, so a second yes may be part of the same sale.
+- Half of the recent subscribers had been contacted within five days, so a second yes may be part of the same sale. Those contacted 6 to 27 days earlier said yes about as often in 2010 (76.7% against 77.5%), which makes this less likely.
 - Everyone in the file was called, so it cannot show who would have subscribed anyway.
 - There are no call costs or deposit values, so profit cannot be measured.
 - It is one bank during a financial crisis. Years and calling days are inferred.

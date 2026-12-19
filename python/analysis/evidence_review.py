@@ -3,12 +3,15 @@
   rule_by_evidence.csv    does the rule still win using only what earlier records support?
   rule_support.csv        was each part of the rule already clear before 2010?
   age_by_year.csv         does the under-35 advantage hold in every year?
+  fair_comparison.csv     rule against model in 2010, both using records up to the end of 2009
+  without_recent.csv      does the rule still beat random order without recent subscribers?
   recent_contact.csv      is "past subscriber" about the earlier yes, or about recent contact?
 
 docs/EVIDENCE_REVIEW.md grades every finding and recommendation. The SQL side is
 sql/analysis/12_evidence_review.sql. Run with: make model.
 """
 
+import ast
 import logging
 
 import numpy as np
@@ -18,7 +21,9 @@ from analysis.audience_insights import same_month
 from analysis.significance import load_contacts
 from config import ROOT, get_engine
 from features.calling_days import calling_day
+from features.model_features import FEATURE_SETS, load_model_data, split_by_time
 from modeling.evaluation import compare_scores
+from modeling.select_model import choose, fit_predict
 from modeling.train import rule_score
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
@@ -45,6 +50,33 @@ def rule_by_evidence(frame: pd.DataFrame) -> pd.DataFrame:
             rows.append(result.assign(records=period))
     table = pd.concat(rows).drop_duplicates(["records", "score", "metric"])
     return table[["records", "score", "metric", "estimate", "ci_low", "ci_high"]]
+
+
+def fair_comparison(_: pd.DataFrame) -> pd.DataFrame:
+    """The chosen model retrained once on 2008-2009, then compared with the rule on 2010.
+
+    The stored model stopped learning in April 2009, while the rule's support runs to the end
+    of 2009. Comparing those two on 2010 would flatter the rule.
+    """
+    records = load_model_data()
+    chosen = choose(pd.read_csv(ROOT / "docs/model/selection.csv"))
+    before, later = records[records["period"] < "2010"], records[records["period"] >= "2010"]
+    model = fit_predict(chosen["model"], FEATURE_SETS[chosen["features"]],
+                        ast.literal_eval(chosen["settings"]), before, later)
+    return compare_scores(
+        later["subscribed"].to_numpy(), {"rule": rule_score(later), "model to 2009": model},
+        later["period"].to_numpy(), later["calling_day"].to_numpy())
+
+
+def without_recent(_: pd.DataFrame) -> pd.DataFrame:
+    """The rule on the test period with every recent subscriber taken off the lists."""
+    test = split_by_time(load_model_data())[1]
+    rest = test[test["poutcome"] != "success"]
+    table = compare_scores(
+        rest["subscribed"].to_numpy(),
+        {"rule": rule_score(rest), "random order": np.zeros(len(rest))},
+        rest["period"].to_numpy(), rest["calling_day"].to_numpy())
+    return table[table["metric"] == "capture_top_30"]
 
 
 def compare_groups(frame: pd.DataFrame, groups: dict) -> pd.DataFrame:
@@ -88,7 +120,7 @@ def main() -> None:
     frame = load_contacts().merge(days, on="contact_id", validate="one_to_one")
     frame["calling_day"] = calling_day(frame)
     OUTPUT.mkdir(exist_ok=True)
-    for build in (rule_by_evidence, rule_support, age_by_year, recent_contact):
+    for build in (rule_by_evidence, fair_comparison, without_recent, rule_support, age_by_year, recent_contact):
         table = build(frame)
         table.to_csv(OUTPUT / f"{build.__name__}.csv", index=False, float_format="%.4g")
         log.info("saved docs/evidence/%s.csv (%d rows)", build.__name__, len(table))

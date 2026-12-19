@@ -13,8 +13,8 @@ Every finding and recommendation was tested again on 2026-12-19. The headline nu
 | Past subscribers respond best | Odds ratio 3.87, and clear in both 2009 and 2010 | **Backed, with a limit.** All were last contacted within 27 days, half within 5 (SQL 12b). It says nothing about customers who subscribed long ago. Recency may explain part of it, but past subscribers still had 2.28 times the odds of recent refusals |
 | Past refusals respond worse than new contacts | Odds ratio 0.67; 14.2% against 18.9% for new contacts in the same months (SQL 12d) | **Backed, with an exception.** The 142 who refused within the previous month (2009-2010) did better than new contacts: 51.4% yes, odds ratio 1.87 (1.26 to 2.65). Days since contact are unknown for the other refusals |
 | Mobile beats landline | Odds ratio 1.98, and 1.88 within the same history. Not clear in 2008 alone | **Backed** as a pattern. The bank did not choose channels at random |
-| The rule beats random order | 41.3% of subscribers in the top 30%, against 30.0%. Ahead in all 18 test months | **Backed** |
-| The rule does at least as well as the model | Full test: 41.3% against 38.0%, with hindsight. 2010 only: 44.6% against 37.7%, and 43.2% for a model retrained monthly | **Backed for 2010 only.** The parts of the rule supported by the training records alone lose to the model at the top 30% (35.5%) |
+| The rule beats random order | 41.3% of subscribers in the top 30%, against 30.0%. Ahead in all 18 test months, and still ahead without recent subscribers (35.4%) | **Backed** |
+| The rule does at least as well as the model | Full test: 41.3% against 38.0%, but the rule has hindsight and the model stopped learning in April 2009. 2010 only, both using data up to 2009: 44.6% against 43.5%, a gap of 1.0 points (0.1 to 2.4) | **Backed as "at least as well",** not as a clear win. The parts of the rule supported by the training records alone lose to the model at the top 30% (35.5%) |
 | The model cannot forecast volume | Predicted 8.6%, actual 24.6% | **Backed** |
 | Later calls to past subscribers pay off | 41.2 per 100 on calls two and three, 36.2 on the first (2009-2010) | **Pattern only.** The bank may have called back the keenest |
 | Busy calling days had lower response | About 20% lower odds per doubling in 2008 and 2009, not in 2010. Days are inferred | **Pattern only** |
@@ -28,6 +28,7 @@ Every finding and recommendation was tested again on 2026-12-19. The headline nu
 | The bank gave up early on past subscribers | 50.3% of those who did not subscribe were called once, against 47.2% of everyone else. The file does not say why calls stopped |
 | Limit calls to ten, as a saving | The bank had already nearly stopped: 97% of calls after the tenth were in 2008 (SQL 12c) |
 | 2010 fell *because* the bank made fewer calls | Fewer calls and fewer subscriptions happened together. More calls might have reached weaker prospects |
+| In 2010 the rule found 44.6% and the model 37.7%, "the fairest test" | Not fair: the rule drew on data to the end of 2009, the model only to April 2009. With the same data the model finds 43.5% |
 | "People" on the dashboards | The file has contact records and no customer IDs, so one person may appear more than once |
 
 ## Recommendations
@@ -46,7 +47,7 @@ Test lengths are planning estimates. They assume 2009 volumes or past group size
 ## What the data cannot answer
 
 - **Why response rose.** With 2008's mix of history and channel, 2010 would still have had 37.0% response (SQL 12f), so lists explain only part. Interest rates and everything else changed over the same months and cannot be separated.
-- **Whether a past subscriber's new yes is extra business.** With a median of five days since the last contact, it may be part of the same sale.
+- **Whether a past subscriber's new yes is extra business.** With a median of five days since the last contact, it may be part of the same sale. Response was similar 6 to 27 days after the last contact (SQL 12h), which makes that less likely but does not rule it out.
 - **Who would have subscribed without a call.** Everyone in the file was called.
 - **Profit.** There are no call costs or deposit values.
 

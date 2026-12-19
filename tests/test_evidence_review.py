@@ -80,3 +80,24 @@ def test_documents_round_the_headline_share_from_the_exact_value():
     share = capture(test["subscribed"].to_numpy(), rule_score(test), test["period"].to_numpy(), 0.3)
     for name in ("README.md", "docs/CASE_STUDY.md", "docs/EVIDENCE_REVIEW.md", "docs/model_card.md"):
         assert f"{100 * share:.1f}%" in (ROOT / name).read_text()
+
+
+def test_rule_and_model_are_nearly_level_with_the_same_information():
+    """Comparing the rule with a model that stopped in April 2009 flattered the rule."""
+    top = pd.read_csv(SAVED / "fair_comparison.csv").set_index(["score", "metric"])["estimate"]
+    rule, model = (100 * top[name, "capture_top_30"] for name in ("rule", "model to 2009"))
+    assert 0 <= rule - model < 2
+    for name in ("README.md", "docs/CASE_STUDY.md", "docs/EVIDENCE_REVIEW.md", "docs/model_card.md"):
+        text = (ROOT / name).read_text()
+        assert f"{rule:.1f}%" in text and f"{model:.1f}%" in text
+
+
+def test_rule_beats_random_order_without_recent_subscribers():
+    table = pd.read_csv(SAVED / "without_recent.csv").set_index("score")
+    assert table.loc["rule minus random order", "ci_low"] > 0
+
+
+def test_recent_subscribers_respond_beyond_the_first_days(contacts):
+    group = contacts[(contacts["poutcome"] == "success") & (contacts["contact_year"] == 2010)]
+    rates = group.groupby(group["pdays"] <= 5)["subscribed"].mean()
+    assert abs(rates[True] - rates[False]) < 0.02

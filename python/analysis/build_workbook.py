@@ -474,8 +474,8 @@ PAGES = [
              "2. Test allowing recent subscribers up to three calls instead of one. About 6 months.",
              "3. Test the calling order before a full rollout: call half of each month's list in this order and half in random "
              "order. That takes about 5 months at 2009 volumes, or 19 if the true gain is half as large.",
-             "4. Use the simple rule, not the model. In 2010, the fairest test, the first 30% held 44.6% of "
-             "subscribers with the rule and 37.7% with the model."], 0, 54, 38, 38)),
+             "4. Use the simple rule. In 2010 its first 30% held 44.6% of subscribers. A model using the same "
+             "data held 43.5%, and needs retraining."], 0, 54, 38, 38)),
 ]
 
 
