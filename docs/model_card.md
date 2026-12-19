@@ -1,0 +1,127 @@
+# Model card: who to call first
+
+**Verdict: do not deploy this model.** It ranks people better than chance, but a three-line rule does the job at least as well. The rule is the recommendation; the model is the evidence for it.
+
+All numbers come from `make model` and are saved in [`docs/model/`](model/).
+
+## Purpose
+
+- **Decision:** when the bank can only call some of the people on a month's list, who comes first?
+- **Target:** `subscribed`, whether the contact ended in a term deposit.
+- **Prediction time:** just before the call.
+
+## Data and split
+
+| | Records | Period | Response |
+|---|---|---|---|
+| Training: first 70% by file order | 28,831 | May 2008 to April 2009 | 5.6% |
+| Test: last 30% | 12,357 | April 2009 to November 2010 | 24.6% |
+
+Nothing is shuffled. The response rate more than quadruples between the two periods, which is the main difficulty.
+
+## Inputs
+
+**Used (12):** job, marital status, education, credit default, housing loan, personal loan, age, previous outcome, previous contacts, days since the previous campaign, channel, weekday.
+
+**Left out:**
+
+| Input | Why |
+|---|---|
+| `duration` | Known only after the call. Never loaded by the modeling code. |
+| `campaign` | The final number of calls, also known only afterwards. Used in a sensitivity run only. |
+| Month and year | Training covers less than a year, so a model could only memorise which months were good. |
+| Five economic indicators | Tested as an alternative and lost: 0.5269 at best against 0.5288 on training folds. |
+
+## How the model was chosen
+
+Eighteen candidates (logistic regression and gradient boosting, with and without economic indicators) were each trained on earlier months and checked on later ones, four times, using training rows only. Boosting had to beat logistic regression by 0.01 to justify its complexity; this was fixed before any test row was scored. Best boosting reached 0.5289 and best logistic 0.5288, so **logistic regression** was chosen.
+
+Those scores are close to 0.5, which is chance. In 2008 almost nobody had a contact history, and nothing else separated people well within a month.
+
+**Main measure: same-month AUC.** It is the chance that a subscriber is ranked above a non-subscriber *from the same month*. Ordinary ROC-AUC also rewards knowing which months were good, which does not help anyone build a call list.
+
+## Test results
+
+| Variant | Usable before the call? | Same-month AUC | ROC-AUC | PR-AUC | Brier |
+|---|---|---|---|---|---|
+| **Logistic (chosen)** | Yes | **0.583** | 0.626 | 0.389 | 0.204 |
+| Logistic + economy | Yes | 0.574 | 0.424 | 0.248 | 0.202 |
+| Boosting | Yes | 0.594 | 0.674 | 0.411 | 0.199 |
+| Boosting + economy | Yes | 0.577 | 0.558 | 0.317 | 0.185 |
+| Logistic + `campaign` | No | 0.595 | 0.663 | 0.421 | 0.200 |
+| Boosting + `campaign` | No | 0.593 | 0.670 | 0.407 | 0.199 |
+
+- A model with no skill would have a PR-AUC of 0.246, the response rate.
+- Boosting did slightly better on the test rows. The choice was not changed afterwards, because picking the test winner would make the test meaningless.
+- Economic indicators made the overall ranking worse (0.424 is below chance): the test period's economy lay outside most of what the model had seen.
+- Even the after-the-call `campaign` count adds little. The two economy variants with `campaign` are in `test_metrics.csv`.
+
+## The model against a simple rule
+
+The rule: **past subscribers first, past refusals last, and cellular before telephone among equals.**
+
+Share of all subscribers found when only part of each month's list is called:
+
+| Called | Random | Model | Simple rule | Model minus rule (95% interval, points) |
+|---|---|---|---|---|
+| Top 20% | 20.0% | 26.8% | 29.4% | −2.6 (−3.8 to −1.3) |
+| Top 30% | 30.0% | 38.0% | 41.2% | −3.3 (−4.6 to −1.8) |
+| Top 50% | 50.0% | 59.2% | 61.7% | −2.5 (−3.9 to −1.2) |
+
+Same-month AUC is 0.583 for the model and 0.596 for the rule; that gap could be chance (−0.033 to 0.008).
+
+![Gains](figures/gains.png)
+
+**The rule has some hindsight.** It came from Day 2, which looked at every year, including the test period. Training rows alone support "refusals last" (odds ratio 0.56, 0.41 to 0.76) and "cellular first" (1.30, 1.04 to 1.64). They do not prove "past subscribers first": there were only 50 such people (1.35, 0.57 to 3.19). So the comparison leans in the rule's favour.
+
+## Threshold
+
+The threshold with the best F1 on training folds was 0.0215. On the test rows it selects 99.6% of people: precision 24.5%, recall 99.5%, F1 0.394.
+
+| | Subscribed | Did not |
+|---|---|---|
+| Selected | 3,020 | 9,293 |
+| Not selected | 14 | 30 |
+
+A fixed probability cut-off is therefore useless here. Call down a ranked list until capacity runs out instead. Precision and recall at every 5% step are in `tradeoff.csv`.
+
+## Calibration
+
+The average prediction was 8.6% and the actual response was 24.6%. **Do not use the scores to forecast subscriptions.**
+
+![Calibration](figures/calibration.png)
+
+## Drift
+
+Retraining before every month, from May 2009 on, raised the top-30% share found to 41.2%, level with the rule's 41.5% over the same months. In 2010 alone, at the 30% and 50% cut-offs, the rule was still ahead of both retrained models. Retraining also moved predictions closer to reality, but they stayed too low. It assumes each month's results are known before the next begins.
+
+![Drift](figures/drift.png)
+
+There are no records for January and February 2010.
+
+## What the model relies on
+
+Shuffling an input and measuring the loss in same-month AUC: previous contacts (0.026), days since the previous campaign (0.024), channel (0.020), previous outcome (0.013) and credit default (0.011). Contact history and channel are the same things the rule uses. Age, loans and weekday added nothing measurable. History inputs overlap, so read them as a group.
+
+## Intended use
+
+- Evidence for how to order a call list, and a baseline for a future model with better customer data.
+
+## Not suitable for
+
+- Forecasting how many people will subscribe.
+- Decisions about credit, pricing or eligibility.
+- Claiming that calling someone causes a subscription. Nobody was randomly assigned a call.
+- Other banks, countries or years without new testing.
+
+## Limitations
+
+- One bank, 2008 to 2010, during a financial crisis.
+- No customer ID: the same person may appear in both training and test, and intervals may be too narrow.
+- Everyone in the file was called, so nothing is known about people the bank chose not to call.
+- Counts are contact records, not phone calls. One record can cover several calls.
+- Age, marital status and job are personal traits. A fairness review would be needed before real use.
+
+## Reproducibility
+
+Random seed 42. Two runs gave identical metric files. Scores for the test rows are in `analytics.model_scores`.

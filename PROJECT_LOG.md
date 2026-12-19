@@ -22,3 +22,13 @@
 - Calls after the tenth brought 0.5 subscriptions per 100 (27 from 5,386 calls). The drop also appears in 2009-2010 (2.1 against 13.0 for first calls), but on only 144 calls.
 - Calls 4 to 10 still brought 6.7 per 100 in 2009-2010, so a tight cap would cost subscriptions when demand is strong.
 - Three tests added; `make test` passes 26.
+
+## Day 3: 2026-12-19
+- Built pre-contact features, a 70/30 time split, model selection on training rows only, a final test, drift checks, three figures and the model card. Added `python/analysis/eda.py`: column profile, Cramer's V, Wilson intervals and two-proportion z-tests.
+- **Result:** the chosen logistic model does not beat the simple rule (past subscribers first, refusals last, cellular first). Top 30% of each month's list: rule 41.2% of subscribers, model 38.0%, random 30.0%. Recommendation: use the rule.
+- Executed: `make transform validate analyze model`; 14 of 14 SQL checks passed; 39 tests passed (13 new). A rerun gave identical metric files.
+- Decisions: same-month AUC is the main measure, because ordinary AUC rewards knowing good months. Boosting had to win by 0.01 on training folds and did not. It scored slightly higher on the test rows; the choice was not changed afterwards.
+- Caution: the rule has hindsight from Day 2. Training rows alone do not prove "past subscribers first" (50 people).
+- The F1 threshold selected 99.6% of people and predictions averaged 8.6% against 24.6% actual, so use order, not probabilities.
+- Run `make model` again after `make transform` only if the facts change; the scores table has no foreign key, and a test checks that it matches.
+- Day 4: `make export` is the last placeholder. Predictive Targeting page can use `docs/model/deciles.csv`, `tradeoff.csv` and `calibration.csv`.
