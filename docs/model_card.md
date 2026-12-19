@@ -64,13 +64,15 @@ Share of all subscribers found when only part of each month's list is called:
 
 | Called | Random | Model | Simple rule | Model minus rule (95% interval, points) |
 |---|---|---|---|---|
-| Top 20% | 20.0% | 26.8% | 29.4% | −2.6 (−3.8 to −1.3) |
-| Top 30% | 30.0% | 38.0% | 41.2% | −3.3 (−4.6 to −1.8) |
-| Top 50% | 50.0% | 59.2% | 61.7% | −2.5 (−3.9 to −1.2) |
+| Top 20% | 20.0% | 26.8% | 29.4% | −2.6 (−4.1 to −0.8) |
+| Top 30% | 30.0% | 38.0% | 41.2% | −3.3 (−5.0 to −0.8) |
+| Top 50% | 50.0% | 59.2% | 61.7% | −2.5 (−5.1 to −0.8) |
 
-Same-month AUC is 0.583 for the model and 0.596 for the rule; that gap could be chance (−0.033 to 0.008).
+Same-month AUC is 0.583 for the model and 0.596 for the rule; that gap could be chance (−0.044 to 0.021). Intervals redraw whole calling days, because people called on one day are not independent.
 
 ![Gains](figures/gains.png)
+
+**The rule needs contact history.** In 2008, when nearly everyone was new, it found 5.0% response against 4.8% for random order. Its value comes from 2009 and 2010.
 
 **The rule has some hindsight.** It came from Day 2, which looked at every year, including the test period. Training rows alone support "refusals last" (odds ratio 0.56, 0.41 to 0.76) and "cellular first" (1.30, 1.04 to 1.64). They do not prove "past subscribers first": there were only 50 such people (1.35, 0.57 to 3.19). So the comparison leans in the rule's favour.
 

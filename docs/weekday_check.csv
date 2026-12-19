@@ -1,0 +1,9 @@
+method,weekday,compared_with,odds_ratio,ci_low,ci_high,p_value
+people independent,mon,fri,0.8055,0.7172,0.9048,0.0002663
+people independent,thu,fri,1.081,0.9693,1.206,0.1615
+people independent,tue,fri,1.057,0.9441,1.183,0.3364
+people independent,wed,fri,1.172,1.047,1.312,0.005712
+grouped by calling day,mon,fri,0.8055,0.6104,1.063,0.1266
+grouped by calling day,thu,fri,1.081,0.8176,1.43,0.5841
+grouped by calling day,tue,fri,1.057,0.8403,1.329,0.6362
+grouped by calling day,wed,fri,1.172,0.9485,1.448,0.1415

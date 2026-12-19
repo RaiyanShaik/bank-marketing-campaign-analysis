@@ -13,6 +13,8 @@ from sklearn.metrics import (
     precision_recall_curve, precision_score, recall_score, roc_auc_score,
 )
 
+from features.calling_days import resample_days
+
 SEED = 42
 
 
@@ -133,19 +135,21 @@ def _compare(y: np.ndarray, scores: dict[str, np.ndarray], period: np.ndarray) -
     return result
 
 
-def _one_draw(number: int, y: np.ndarray, scores: dict, period: np.ndarray) -> dict:
-    rows = np.random.default_rng([SEED, number]).integers(0, len(y), len(y))
+def _one_draw(number: int, y: np.ndarray, scores: dict, period: np.ndarray,
+              day: np.ndarray) -> dict:
+    rows = resample_days(day, period, np.random.default_rng([SEED, number]))
     return _compare(y[rows], {n: s[rows] for n, s in scores.items()}, period[rows])
 
 
 def compare_scores(y: np.ndarray, scores: dict[str, np.ndarray], period: np.ndarray,
-                   rounds: int = 500, workers: int = 4) -> pd.DataFrame:
+                   day: np.ndarray, rounds: int = 500, workers: int = 4) -> pd.DataFrame:
     """Estimates with 95% bootstrap intervals; the last score is the reference.
 
+    Whole calling days are redrawn, because people called on one day are not independent.
     Each round has its own seed, so the result does not depend on the number of workers.
     """
     draws = Parallel(n_jobs=workers)(
-        delayed(_one_draw)(number, y, scores, period) for number in range(rounds))
+        delayed(_one_draw)(number, y, scores, period, day) for number in range(rounds))
     limits = pd.DataFrame(draws).quantile([0.025, 0.975])
     return pd.DataFrame([
         {"score": name, "metric": metric, "estimate": estimate,
