@@ -1,6 +1,6 @@
 # Model card: who to call first
 
-**Verdict: do not deploy this model.** It ranks people better than chance, but a three-line rule did better in 2010, the fairest test. The rule is the recommendation; the model is the evidence for it.
+**Verdict: do not deploy this model.** It ranks people better than chance, but a three-line rule does at least as well and needs no retraining. The rule is the recommendation; the model is the evidence for it.
 
 All numbers come from `make model` and are saved in [`docs/model/`](model/).
 
@@ -76,7 +76,7 @@ Same-month AUC is 0.583 for the model and 0.596 for the rule; that gap could be 
 
 **The rule has some hindsight.** It came from Day 2, which looked at every year, including the test period. Training rows alone support "refusals last" (odds ratio 0.56, 0.41 to 0.76) and "cellular first" (1.30, 1.04 to 1.64). They do not prove "past subscribers first": there were only 50 such people (1.35, 0.57 to 3.19). So the comparison above leans in the rule's favour: those two supported parts alone find 35.5% at the top 30%, 2.5 points less than the model (−4.7 to −0.6).
 
-**2010 alone is the fairer test.** Records from 2008 and 2009 already support all three parts (past subscribers 3.71, refusals 0.68, cellular 1.59, all clear). In 2010 the full rule found 44.6% at the top 30%, against 37.7% for this model: 6.9 points more (4.4 to 8.6). See `docs/evidence/`.
+**2010 alone is the fairer test, if both use the same data.** Records from 2008 and 2009 already support all three parts (past subscribers 3.71, refusals 0.68, cellular 1.59, all clear). In 2010 the full rule found 44.6% at the top 30%, against 43.5% for this model retrained once on 2008 and 2009: 1.0 points more (0.1 to 2.4). The model as tested above, which stopped learning in April 2009, found only 37.7% in 2010, so most of that gap came from being out of date. See `docs/evidence/`.
 
 ## Threshold
 

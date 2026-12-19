@@ -1,0 +1,4 @@
+score,metric,estimate,ci_low,ci_high
+rule,capture_top_30,0.3536,0.344,0.3608
+random order,capture_top_30,0.3,0.3,0.3
+rule minus random order,capture_top_30,0.05356,0.04396,0.06081
