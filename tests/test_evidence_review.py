@@ -48,3 +48,9 @@ def test_under_35_advantage_reverses_in_2010():
     table = pd.read_csv(SAVED / "age_by_year.csv").set_index("comparison")
     assert table.loc["under 35 vs 35 to 59, 2009", "ci_low"] > 1
     assert table.loc["under 35 vs 35 to 59, 2010", "ci_high"] < 1
+
+
+def test_recent_refusals_are_an_exception():
+    table = pd.read_csv(SAVED / "recent_contact.csv").set_index("comparison")
+    assert table.loc["recent refusals vs new", "count"] == 142
+    assert table["ci_low"].min() > 1

@@ -10,8 +10,8 @@ Every finding and recommendation was tested again on 2026-12-19. The headline nu
 |---|---|---|
 | Response rose from 4.8% to 52.1% while calls fell from 77,513 to 3,921 | Direct count (SQL 01, 10) | **Backed** |
 | 2010 won about half of 2009's subscriptions | 1,073 of 2,228 (48%); 1,073 of 2,140 (50%) over the same months, March to November (SQL 12a) | **Backed, reworded.** "Fewer than half" relied on 2010 having no December |
-| Past subscribers respond best | Odds ratio 3.87, and clear in both 2009 and 2010 | **Backed, with a limit.** All were last contacted within 27 days, half within 5 (SQL 12b). It says nothing about customers who subscribed long ago |
-| Past refusals respond worse than new contacts | Odds ratio 0.67; 14.2% against 18.9% for new contacts in the same months (SQL 12d) | **Backed** |
+| Past subscribers respond best | Odds ratio 3.87, and clear in both 2009 and 2010 | **Backed, with a limit.** All were last contacted within 27 days, half within 5 (SQL 12b). It says nothing about customers who subscribed long ago. Recency may explain part of it, but past subscribers still had 2.28 times the odds of recent refusals |
+| Past refusals respond worse than new contacts | Odds ratio 0.67; 14.2% against 18.9% for new contacts in the same months (SQL 12d) | **Backed, with an exception.** The 142 who refused within the previous month (2009-2010) did better than new contacts: 51.4% yes, odds ratio 1.87 (1.26 to 2.65). Days since contact are unknown for the other refusals |
 | Mobile beats landline | Odds ratio 1.98, and 1.88 within the same history. Not clear in 2008 alone | **Backed** as a pattern. The bank did not choose channels at random |
 | The rule beats random order | 41.2% of subscribers in the top 30%, against 30.0%. Ahead in all 18 test months | **Backed** |
 | The rule does at least as well as the model | Full test: 41.2% against 38.0%, with hindsight. 2010 only: 44.6% against 37.7%, and 43.2% for a model retrained monthly | **Backed for 2010 only.** The parts of the rule supported by the training records alone lose to the model at the top 30% (35.5%) |

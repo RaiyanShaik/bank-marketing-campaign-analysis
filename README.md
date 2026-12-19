@@ -4,12 +4,14 @@
 
 An analysis of 41,188 phone campaign records from [a Portuguese bank](https://archive.ics.uci.edu/dataset/222/bank+marketing) (2008–2010), using PostgreSQL, Python and Tableau.
 
-## Key findings
+## What I found
 
-1. **A simple rule beat random order, and beat the model in the fairest test.** Call recent subscribers first, past refusals last, and mobile before landline. In 2010, calling the top 30% of each month's list this way found 44.6% of subscribers, against 37.7% for the model and 30.0% for random order. Over the full test period it found 41.2%, but part of the rule was chosen with hindsight.
-2. **The response rate alone misleads.** It rose from 4.8% to 52.1%, but 2010 won only about half of 2009's subscriptions, on far fewer calls.
-3. **Past refusals are not warm leads.** They respond better than new people overall (14.2% against 8.8%), but worse within the same month (odds ratio 0.67, 95% interval 0.60–0.75).
-4. **More calls to recent subscribers are worth testing.** Their second and third calls brought 41.2 subscriptions per 100, against 36.2 for their first. The bank may have called back the keenest, so this needs an experiment.
+1. **The response rate was misleading.** It rose from 4.8% to 52.1%, but calls fell 95% and 2010 won about half of 2009's subscriptions.
+2. **Recent subscribers were the most responsive group.** They had 3.9 times the odds of new people called in the same month, and led in both 2009 and 2010. "Recent" matters: all had been contacted within the previous 27 days.
+3. **A simple calling order beat random order.** The first 30% of each month's list held 41% of subscribers, against 30% at random. In 2010, the fairest test, it also beat my model: 44.6% against 37.7%.
+4. **The model could not forecast.** It predicted 8.6% response; the actual rate was 24.6%.
+
+**What I would do:** call recent subscribers first, past refusals last, and mobile before landline. Test it against random order before a full rollout.
 
 **[Open the interactive dashboards on Tableau Public](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ExecutiveOverview)**
 
@@ -17,7 +19,16 @@ An analysis of 41,188 phone campaign records from [a Portuguese bank](https://ar
 
 ![Share of subscribers found](docs/figures/gains.png)
 
-**Read the full story: [case study](docs/CASE_STUDY.md).** Recommendations there come with the experiment needed to prove them, because these findings are associations, not proof of cause. The **[evidence review](docs/EVIDENCE_REVIEW.md)** grades every claim and lists what was withdrawn.
+**Read the full story: [case study](docs/CASE_STUDY.md).**
+
+## What I got wrong
+
+I re-tested every finding before finishing, and withdrew or narrowed the ones that failed:
+
+- **"Call under-35s first."** It held in 2009 and reversed in 2010. Pooling the two years had hidden that.
+- **"Past subscribers are the best audience."** True only for recent ones. I had the days-since-contact field from the start and did not check what it said about the group.
+
+The [evidence review](docs/EVIDENCE_REVIEW.md) grades every claim. These are patterns in past campaigns, not proof of cause, so each recommendation comes with the test that would prove it.
 
 ## What is in this repo
 

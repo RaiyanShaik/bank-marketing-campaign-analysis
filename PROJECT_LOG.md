@@ -74,5 +74,7 @@
 - **Corrected:** 2010 won about half of 2009's subscriptions, not "fewer than half", once both cover the same months. Over-60s: the advantage appeared only among retired people, which is a pattern, not a cause.
 - **Rule against model:** the parts supported by training records alone lose to the model at 20% and 30%. On 2010 alone, with all three parts already supported by 2008-2009 data, the rule wins: 44.6% against 37.7%.
 - **New limit:** every past subscriber was last contacted within 27 days (median 5), so the advice covers recent subscribers only.
-- 73 tests and 14 SQL checks pass. The corrected workbook is not yet published.
+- **Exception to "refusals last":** the 142 who refused within the previous month did better than new people (odds ratio 1.87).
+- README and case study now lead with four firm findings and the action, then a "What I got wrong" section (owner decision).
+- 74 tests and 14 SQL checks pass. The corrected workbook is not yet published.
 - Open: owner republishes; new screenshots; make the repo public; `v1.0` tag.
