@@ -6,15 +6,15 @@
 
 ## In short
 
-- **A simple calling rule did at least as well as a predictive model.** Calling the top 30% of each month's list in rule order finds 41.3% of subscribers. The model finds 38.0% and random order 30.0%. In 2010, the fairest test, the rule found 44.6% and the model 37.7%.
-- **The response rate was the wrong headline.** It rose from 4.8% to 52.1%, yet 2010 brought about half of 2009's subscriptions.
+- **A simple calling rule did at least as well as a predictive model.** Call recent subscribers first, past refusals last, and mobile before landline. Calling the top 30% of each month's list this way finds 41.3% of subscribers, about 340 more than random order over the 18 test months. The model finds 38.0% and random order 30.0%. In 2010, the fairest test, the rule found 44.6% and the model 37.7%.
+- **The response rate alone misleads.** It rose from 4.8% to 52.1%, yet 2010 brought about half of 2009's subscriptions.
 - **Recent subscribers may deserve more than one call.** Their second and third calls did better than their first.
 
 *Recent subscribers said yes to an earlier campaign and were last contacted within the past 27 days.*
 
 ## The business question
 
-The bank sells term deposits by phone. How can it get more subscriptions from the calls it can afford to make?
+The bank sells term deposits (savings locked away for a fixed period) by phone. How can it get more subscriptions from the calls it can afford to make?
 
 ## The data
 
@@ -47,7 +47,7 @@ Busier calling days also had lower response: each doubling of a day's records we
 
 Compared within the same month, against people never contacted before:
 
-- **Recent subscribers** had 3.9 times the odds of subscribing. They are 3.3% of records and 19.3% of subscriptions, partly because most were called in good months.
+- **Recent subscribers** had 3.9 times the odds of subscribing. In 2010, 77% of them said yes, against 45% of new people. They are 3.3% of records and 19.3% of subscriptions, partly because most were called in good months.
 - **Past refusals** had 0.67 times the odds. They look better than new people overall (14.2% against 8.8%), but only because more of them were called in good months.
 
 Mobile had twice the odds of landline (1.98). Job, education and existing loans were of little or no use for targeting.

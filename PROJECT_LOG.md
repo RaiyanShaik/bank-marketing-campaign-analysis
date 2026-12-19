@@ -80,4 +80,5 @@
 - Rounding fixed: the rule finds 41.3% at the top 30% (41.254%), not 41.2%, and misses 58.7%.
 - 76 tests and 14 SQL checks pass. The owner republished the corrected workbook. Its buttons and filters were checked live and matched the data; screenshots replaced.
 - Owner republished without "Rule with age" on 2026-12-19 at 04:04. Page buttons and a sample of filters checked live; numbers match. Screenshots replaced.
+- Case study opening now states the rule and the gain of about 340 subscribers (owner approved).
 - Open: make the repo public; `v1.0` tag.
