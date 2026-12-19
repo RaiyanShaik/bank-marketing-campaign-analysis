@@ -61,4 +61,5 @@
 - **Workbook:** at the owner's request, `make workbook` now builds `tableau/bank_marketing.twbx` (16 charts, 3 pages). Opened in Tableau Public and compared with the guide's check numbers. The owner published it to Tableau Public.
 - Added `tableauhyperapi` (owner approved), because Tableau Public accepts only its own extract files. Usage reporting to Tableau is off.
 - **Fault found on the live page:** the Year filter changed only one chart, though it worked in the app. Tableau had saved it as one filter across three files, because all three filter a field called `year`. Page 1 now uses its own field name, with a test. History, Channel and the lift filter were correct.
-- Open: owner republishes the fixed workbook, then the live filters are checked again; make the repo public; `v1.0` tag.
+- Owner republished the fix. Every filter was clicked on the live page and the results matched the data.
+- Open: make the repo public; `v1.0` tag.
