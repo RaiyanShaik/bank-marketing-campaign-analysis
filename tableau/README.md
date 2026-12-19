@@ -4,6 +4,14 @@ Three pages in `bank_marketing.twbx`, which opens in Tableau Public. `make expor
 
 **Status:** built by script, opened in Tableau Public 2026.3.2 and compared with the check numbers below. **[Live on Tableau Public](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ExecutiveOverview)**; screenshots are in `screenshots/`.
 
+| Page | Question it answers | Screenshot |
+|---|---|---|
+| [Executive Overview](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ExecutiveOverview) | Did the campaigns improve, or only the response rate? | [View](screenshots/1_overview.png) |
+| [Response Drivers](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ResponseDrivers) | Who says yes, and how many calls does it take? | [View](screenshots/2_drivers.png) |
+| [Predictive Targeting](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/PredictiveTargeting) | Who should be called first, and how many subscribers are missed? | [View](screenshots/3_targeting.png) |
+
+Just want to look? Use the links above. The rest of this page is for rebuilding the charts.
+
 ## Building it by hand
 
 The workbook already contains everything below. These steps explain how each chart works, or let you rebuild it yourself.

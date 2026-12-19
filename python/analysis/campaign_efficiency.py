@@ -147,8 +147,8 @@ def main() -> None:
         "daily_volume": daily_volume(frame),
         "rule_test_plan": rule_test_plan(frame),
     }.items():
-        results.to_csv(ROOT / "docs" / f"{name}.csv", index=False, float_format="%.4g")
-        log.info("saved docs/%s.csv (%d rows)", name, len(results))
+        results.to_csv(ROOT / "docs/results" / f"{name}.csv", index=False, float_format="%.4g")
+        log.info("saved docs/results/%s.csv (%d rows)", name, len(results))
 
 
 if __name__ == "__main__":

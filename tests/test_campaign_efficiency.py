@@ -21,7 +21,7 @@ def contacts() -> pd.DataFrame:
 
 
 def saved(name: str) -> pd.DataFrame:
-    return pd.read_csv(ROOT / "docs" / f"{name}.csv")
+    return pd.read_csv(ROOT / "docs/results" / f"{name}.csv")
 
 
 def test_calling_day_by_hand():
