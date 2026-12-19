@@ -22,7 +22,7 @@ An analysis of 41,188 phone campaign records from [a Portuguese bank](https://ar
 | SQL: three data layers, 14 data checks, 11 analysis files | [`sql/`](sql) |
 | Python: statistics, models, robustness checks, test plans | [`python/`](python) |
 | Model card: design, test results, drift, why not to deploy it | [`docs/model_card.md`](docs/model_card.md) |
-| Dashboard files and build guide (workbook not yet published) | [`tableau/`](tableau) |
+| Tableau workbook with three dashboards, and its guide (not yet published) | [`tableau/`](tableau) |
 | Data dictionary and metric definitions | [`docs/data_dictionary.md`](docs/data_dictionary.md) |
 | Saved results | [`docs/`](docs) |
 
@@ -41,7 +41,7 @@ Needs Docker and Python 3.12. Download the data ([`data/README.md`](data/README.
 ```bash
 make setup db-up
 make load transform validate
-make analyze model export
+make analyze model export workbook
 make test
 ```
 

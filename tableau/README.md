@@ -1,10 +1,12 @@
 # Dashboard guide
 
-Three pages, built in Tableau Public from the summary files in `exports/` (created by `make export`). The files hold grouped counts only, with no row for any one person. The source license (CC BY 4.0) allows sharing with credit.
+Three pages in `bank_marketing.twbx`, which opens in Tableau Public. `make export` creates the summary files in `exports/`, and `make workbook` builds the workbook from them. The files hold grouped counts only, with no row for any one person. The source license (CC BY 4.0) allows sharing with credit.
 
-**Status:** files ready. The workbook has not been published yet; its link and screenshots will be added here.
+**Status:** built by script, opened in Tableau Public 2026.3.2 and compared with the check numbers below. Not published yet; the link and screenshots will be added here.
 
-## Before you start
+## Building it by hand
+
+The workbook already contains everything below. These steps explain how each chart works, or let you rebuild it yourself.
 
 1. Open Tableau Public. Under **Connect**, choose **Text file** and open `campaign_monthly.csv`.
 2. Add each other file with **Data > New Data Source**. Keep them separate: do not join them.
@@ -91,8 +93,8 @@ Do not show calls per subscription for all years together: past refusals then lo
 
 ## Finish and publish
 
-1. Put each page on its own **Dashboard**, size 1200 × 800, with its title at the top and caption at the bottom.
-2. Add to every page: *Source: Moro, Rita & Cortez (2014), UCI Bank Marketing, CC BY 4.0.*
-3. Write tooltips in plain words, for example "`<history>`: `<calls>` calls, `<subscriptions>` subscriptions".
+1. Each page is its own **Dashboard**, size 1200 × 800, with its title at the top, its caption at the bottom, and the source: *Moro, Rita & Cortez (2014), UCI Bank Marketing, CC BY 4.0.*
+2. Click each filter once and check that every chart on the page responds.
+3. Edit the workbook in Tableau only after the last `make workbook`, which overwrites it.
 4. Save with **File > Save to Tableau Public**. This makes the workbook and its data public.
 5. Save a screenshot of each page in `screenshots/` as `1_overview.png`, `2_drivers.png` and `3_targeting.png`.

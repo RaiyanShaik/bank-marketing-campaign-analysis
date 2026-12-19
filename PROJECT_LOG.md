@@ -58,4 +58,6 @@
   - Confirmed: the rule saves calls, not only people (6.0 calls per subscription against 8.6 in the top 30%).
   - New: allowing past subscribers three calls instead of one can be tested in about 6 months, even at half the gain.
 - **Clean clone:** rebuilt from a fresh clone with an empty database, using the saved data file (checksum matched). All targets ran, 14 SQL checks and 58 tests passed, and every committed result file was reproduced exactly.
-- Open: owner builds the workbook; then the Tableau link, screenshots, publishing and the `v1.0` tag.
+- **Workbook:** at the owner's request, `make workbook` now builds `tableau/bank_marketing.twbx` (16 charts, 3 pages). Opened in Tableau Public and compared with the guide's check numbers. Filters still need a click test by the owner.
+- Added `tableauhyperapi` (owner approved), because Tableau Public accepts only its own extract files. Usage reporting to Tableau is off.
+- Open: owner reviews and publishes; then the Tableau link, screenshots, publishing and the `v1.0` tag.

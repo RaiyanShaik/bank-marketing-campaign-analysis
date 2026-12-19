@@ -1,0 +1,63 @@
+"""The Tableau workbook must carry the same data as the exports. Needs `make workbook` first."""
+
+import zipfile
+from xml.etree import ElementTree
+
+import pandas as pd
+import pytest
+from tableauhyperapi import Connection, HyperProcess, Telemetry
+
+from config import ROOT
+
+WORKBOOK = ROOT / "tableau/bank_marketing.twbx"
+EXPORTS = sorted((ROOT / "tableau/exports").glob("*.csv"))
+
+
+@pytest.fixture(scope="module")
+def unpacked(tmp_path_factory):
+    folder = tmp_path_factory.mktemp("workbook")
+    with zipfile.ZipFile(WORKBOOK) as package:
+        package.extractall(folder)
+    return folder
+
+
+@pytest.fixture(scope="module")
+def layout(unpacked):
+    return ElementTree.parse(unpacked / "bank_marketing.twb").getroot()
+
+
+def test_extracts_hold_exactly_the_exported_rows(unpacked):
+    assert len(EXPORTS) == 7
+    with HyperProcess(Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU,
+                      parameters={"log_dir": str(unpacked)}) as hyper:
+        for path in EXPORTS:
+            expected = pd.read_csv(path)
+            with Connection(hyper.endpoint,
+                            unpacked / f"Data/exports/{path.stem}.hyper") as connection:
+                rows = connection.execute_list_query('SELECT * FROM "Extract"."Extract"')
+            actual = pd.DataFrame(rows, columns=expected.columns)
+            if "period" in actual:
+                actual["period"] = actual["period"].astype(str)
+            order = list(expected.columns)
+            pd.testing.assert_frame_equal(
+                actual.sort_values(order, ignore_index=True),
+                expected.sort_values(order, ignore_index=True), check_dtype=False)
+
+
+def test_three_pages_use_every_chart(layout):
+    pages = layout.findall("dashboards/dashboard")
+    assert [p.get("name") for p in pages] == [
+        "Executive Overview", "Response Drivers", "Predictive Targeting"]
+    placed = {z.get("name") for p in pages for z in p.iter("zone") if z.get("name")}
+    assert placed == {w.get("name") for w in layout.findall("worksheets/worksheet")}
+
+
+def test_every_page_credits_the_source(layout):
+    for page in layout.findall("dashboards/dashboard"):
+        assert "Moro, Rita & Cortez (2014)" in "".join(page.itertext())
+
+
+def test_rates_are_calculated_from_totals(layout):
+    formulas = [c.get("formula") for c in layout.findall("datasources//calculation")]
+    assert formulas
+    assert all("SUM(" in f and "AVG(" not in f for f in formulas)
