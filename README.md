@@ -4,14 +4,14 @@
 
 An analysis of 41,188 phone campaign records from [a Portuguese bank](https://archive.ics.uci.edu/dataset/222/bank+marketing) (2008–2010), using PostgreSQL, Python and Tableau. The bank was selling term deposits: savings locked away for a fixed period.
 
-## What I found
+## Key findings
 
-1. **A simple calling rule beat my predictive model in the fairest test.** Call people who said yes to the bank's last campaign first, people who said no last, and mobile numbers before landlines. In 2010, calling the first 30% of each month's list in this order found 44.6% of all subscribers, against 37.7% for the model and 30.0% for calling in random order.
-2. **A better response rate hid a smaller result.** From 2009 to 2010, the share of contacts who subscribed rose from 19.5% to 52.1%, but subscriptions fell by about half, from 2,228 to 1,073. The bank had made 84% fewer calls. Judge a campaign by its subscriptions and calls, not its rate alone.
-3. **People who said yes to the last campaign are the best to call first.** In 2010, 77% of them subscribed to a term deposit when called again, against 45% of people never contacted before. All had been contacted within the previous 27 days, so this may not hold for older customers.
-4. **People who said no to the last campaign are not warm leads.** They seem better than new people overall (14.2% subscribed, against 8.8%), but only because more of them were called in good months. New people called in those same months did better (18.9%).
+1. **A simple rule beat a predictive model in the fairest test.** Call recent subscribers first, past refusals last, and mobile before landline. In 2010, calling the top 30% of each month's list this way found 44.6% of subscribers, against 37.7% for the model and 30.0% for random order.
+2. **The response rate alone misleads.** It rose from 19.5% in 2009 to 52.1% in 2010, but subscriptions fell by about half, on far fewer calls.
+3. **Past refusals are not warm leads.** They respond better than new people overall (14.2% against 8.8%), but worse than new people called in the same months (18.9%).
+4. **Recent subscribers may be worth more calls.** Their second and third calls brought 41.2 subscriptions per 100, against 36.2 for their first. This needs a test.
 
-**What I would do:** test this calling order against random order before using it on every list, and report calls and subscriptions next to the response rate.
+*Recent subscribers said yes to an earlier campaign and were last contacted within the past 27 days. Past refusals were contacted in an earlier campaign that did not succeed. New people were in no earlier campaign.*
 
 **[Open the interactive dashboards on Tableau Public](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ExecutiveOverview)**
 
@@ -23,12 +23,12 @@ An analysis of 41,188 phone campaign records from [a Portuguese bank](https://ar
 
 ## What I got wrong
 
-I re-tested every finding before finishing, and withdrew or narrowed the ones that failed:
+I re-tested every finding before finishing. Two did not hold as written:
 
-- **"Call people under 35 first."** Among people never contacted before, they did better than ages 35 to 59 in 2009 but worse in 2010. Combining the two years had hidden that.
-- **"Past subscribers are the best people to call."** True only for recent ones. I had the days since last contact from the start, and did not check what it said about the group.
+- **"Call under-35s first."** It worked in 2009 and reversed in 2010.
+- **"Past subscribers are the best audience."** True only for recent ones, because everyone in that group had been contacted within 27 days.
 
-The [evidence review](docs/EVIDENCE_REVIEW.md) grades every claim. These are patterns in past campaigns, not proof of cause, so each recommendation comes with the test that would prove it.
+The [evidence review](docs/EVIDENCE_REVIEW.md) grades every claim. These are patterns, not proof of cause, so the recommendations come with the test that would prove them.
 
 ## What is in this repo
 

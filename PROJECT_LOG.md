@@ -77,6 +77,6 @@
 - **Exception to "refusals last":** the 142 who refused within the previous month did better than new people (odds ratio 1.87).
 - README and case study now lead with four firm findings and the action, then a "What I got wrong" section (owner decision).
 - Removed the withdrawn "Rule with age" from the lift filter on page 3. Every other dashboard number is unchanged.
-- Case study rewritten so every group and term is defined once and used the same way; README summary matches it (owner request).
+- Case study cut back to the short style of the first version, with the facts corrected and each group defined in one line (owner request). Smaller limits moved to the evidence review.
 - 76 tests and 14 SQL checks pass. The owner republished the corrected workbook. Its buttons and filters were checked live and matched the data; screenshots replaced.
 - Open: owner republishes without "Rule with age"; new page 3 screenshot; make the repo public; `v1.0` tag.
