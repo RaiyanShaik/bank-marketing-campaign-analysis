@@ -4,14 +4,38 @@
 
 An analysis of 41,188 phone campaign records from [a Portuguese bank](https://archive.ics.uci.edu/dataset/222/bank+marketing) (2008–2010), using PostgreSQL, Python and Tableau.
 
+## Find what you need
+
+| I want to... | Go to |
+|---|---|
+| See what was found | [Key findings](#key-findings), just below |
+| Explore the dashboards | [Tableau Public](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ExecutiveOverview) (three pages, linked by buttons) |
+| Read the full story | [Case study](docs/CASE_STUDY.md) |
+| Check how solid a claim is | [Evidence review](docs/EVIDENCE_REVIEW.md), including what I withdrew |
+| Look at the SQL | [SQL guide](sql/README.md): one business question per file |
+| Look at the Python and the model | [Python guide](python/README.md) and [model card](docs/model_card.md) |
+| Find a result or a definition | [Documents and results](docs/README.md) and [data dictionary](docs/data_dictionary.md) |
+| Run it myself | [Run it](#run-it) |
+
 ## Key findings
 
-1. **A simple rule did at least as well as a predictive model.** Call recent subscribers first, past refusals last, and mobile before landline. Calling the top 30% of each month's list this way finds 41.3% of subscribers, against 38.0% for the model and 30.0% for random order. In 2010, with both using data up to 2009, the two were nearly level: 44.6% for the rule and 43.5% for the model.
-2. **The response rate alone misleads.** It rose from 4.8% to 52.1%, but 2010 won about half of 2009's subscriptions, on far fewer calls.
-3. **Past refusals are not warm leads.** They respond better than new people overall (14.2% against 8.8%), but worse within the same month (odds ratio 0.67, 95% interval 0.60–0.75).
-4. **Recent subscribers may deserve more calls.** Their second and third calls brought 41.2 subscriptions per 100, against 36.2 for their first. The bank may have called back the keenest, so test it first.
+1. **A simple rule did at least as well as a predictive model.** Call recent subscribers first, past refusals last, and mobile before landline. Calling the top 30% of each month's list this way finds 41.3% of subscribers, against 38.0% for the model and 30.0% for random order. In 2010, with both using data up to 2009, the two were nearly level: 44.6% for the rule and 43.5% for the model.<br>*Proof: [full test](docs/evidence/rule_by_evidence.csv) · [2010 test](docs/evidence/fair_comparison.csv) · [code](python/analysis/evidence_review.py) · [dashboard](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/PredictiveTargeting)*
+2. **The response rate alone misleads.** It rose from 4.8% to 52.1%, but 2010 won about half of 2009's subscriptions, on far fewer calls.<br>*Proof: [SQL](sql/analysis/10_calls_per_subscription.sql) · [dashboard](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ExecutiveOverview)*
+3. **Past refusals are not warm leads.** They respond better than new people overall (14.2% against 8.8%), but worse within the same month (odds ratio 0.67, 95% interval 0.60–0.75).<br>*Proof: [SQL](sql/analysis/04_previous_outcome.sql) · [result](docs/results/same_month_comparisons.csv) · [dashboard](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ResponseDrivers)*
+4. **Recent subscribers may deserve more calls.** Their second and third calls brought 41.2 subscriptions per 100, against 36.2 for their first. The bank may have called back the keenest, so test it first.<br>*Proof: [SQL](sql/analysis/11_audience_and_repeat_calls.sql) · [result](docs/results/repeat_calls.csv) · [dashboard](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ResponseDrivers)*
 
-*Recent subscribers said yes to an earlier campaign and were last contacted within the past 27 days.*
+*Recent subscribers said yes to an earlier campaign and were last contacted within the past 27 days. The dashboards and data files call them "past subscribers".*
+
+### The calling order
+
+```mermaid
+flowchart LR
+    A["<b>1. Recent subscribers</b><br/>77% said yes in 2010"] --> B["<b>2. New people</b><br/>45% said yes in 2010"] --> C["<b>3. Past refusals</b><br/>35% said yes in 2010"]
+```
+
+Within each group, call mobile numbers before landlines.
+
+## Dashboards
 
 **[Open the interactive dashboards on Tableau Public](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ExecutiveOverview)**
 
@@ -19,22 +43,19 @@ An analysis of 41,188 phone campaign records from [a Portuguese bank](https://ar
 
 ![Share of subscribers found](docs/figures/gains.png)
 
-**Read the full story: [case study](docs/CASE_STUDY.md).** Recommendations there come with the experiment needed to prove them, because these findings are associations, not proof of cause. The [evidence review](docs/EVIDENCE_REVIEW.md) grades every claim and lists what I withdrew.
-
-## What is in this repo
-
-| Part | Where |
-|---|---|
-| SQL: three data layers, 14 data checks, 12 analysis files | [`sql/`](sql) |
-| Python: statistics, models, robustness checks, test plans | [`python/`](python) |
-| Model card: design, test results, drift, why not to deploy it | [`docs/model_card.md`](docs/model_card.md) |
-| Tableau workbook with three dashboards, screenshots and guide | [`tableau/`](tableau) |
-| Data dictionary and metric definitions | [`docs/data_dictionary.md`](docs/data_dictionary.md) |
-| Saved results | [`docs/`](docs) |
+The [case study](docs/CASE_STUDY.md) has the recommendations. Each comes with the experiment needed to prove it, because these findings are associations, not proof of cause.
 
 ## How it works
 
-`raw` (source text, unchanged) → `staging` (typed, inferred year, quality flags) → `analytics` (facts and marts) → Python and Tableau.
+```mermaid
+flowchart LR
+    CSV["Source file<br/>41,188 records"] --> DB["PostgreSQL<br/>load, clean, check"]
+    DB --> SQL["SQL<br/>12 business questions"]
+    DB --> PY["Python<br/>statistics and model"]
+    SQL --> OUT["Case study"]
+    PY --> OUT
+    PY --> TAB["Tableau dashboards"]
+```
 
 - **No leakage:** what is known only after a call, such as its length, sits in a separate table and never reaches the model.
 - **Tested on later data:** models learn from the first 70% of records and are judged on the last 30%.

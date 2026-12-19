@@ -132,7 +132,7 @@ def main() -> None:
         "same_month_comparisons": run_comparisons(frame),
         "adjusted_odds_ratios": run_regression(frame),
     }.items():
-        path = ROOT / "docs" / f"{name}.csv"
+        path = ROOT / "docs/results" / f"{name}.csv"
         results.to_csv(path, index=False, float_format="%.4g")
         log.info("saved %s (%d rows)", path.relative_to(ROOT), len(results))
 

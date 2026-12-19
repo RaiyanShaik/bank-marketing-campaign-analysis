@@ -99,7 +99,7 @@ def call_list_plan(gains: pd.DataFrame) -> pd.DataFrame:
     table["extra_vs_random"] = table["subscribers_reached"] - table["list_called"].map(
         random["subscribers_reached"])
     # Calls were counted for the rule and random order only, so the model's cell stays empty.
-    effort = pd.read_csv(ROOT / "docs/rule_effort.csv").assign(
+    effort = pd.read_csv(ROOT / "docs/results/rule_effort.csv").assign(
         approach=lambda d: d["order"].map({"simple_rule": "Simple rule", "random": "Random order"}),
         list_called=lambda d: (d["share_of_people"] * 100).round().astype(int).astype(str) + "%")
     table = table.merge(effort[["approach", "list_called", "calls_per_subscription"]],
@@ -111,7 +111,7 @@ def call_list_plan(gains: pd.DataFrame) -> pd.DataFrame:
 def main() -> None:
     OUTPUT.mkdir(parents=True, exist_ok=True)
     frame = add_labels(load_contacts())
-    odds = pd.read_csv(ROOT / "docs/calling_day_check.csv")[
+    odds = pd.read_csv(ROOT / "docs/results/calling_day_check.csv")[
         ["comparison", "month_odds_ratio", "day_ci_low", "day_ci_high", "still_clear"]]
     gains = targeting(20)
     for name, table in {

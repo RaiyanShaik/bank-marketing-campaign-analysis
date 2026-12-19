@@ -55,4 +55,4 @@ Test lengths are planning estimates. They assume 2009 volumes or past group size
 
 Kept: same-month year comparison, the rule without hindsight, days since last contact. Rejected: under-35s first, ten-call limit as a saving.
 
-Results: [`docs/evidence/`](evidence), [`docs/sql_results.txt`](sql_results.txt), `sql/analysis/12_evidence_review.sql`, `python/analysis/evidence_review.py`.
+Results: [`docs/evidence/`](evidence), [`docs/results/sql_results.txt`](results/sql_results.txt), `sql/analysis/12_evidence_review.sql`, `python/analysis/evidence_review.py`.

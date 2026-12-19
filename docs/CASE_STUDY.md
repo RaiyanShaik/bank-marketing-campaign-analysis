@@ -108,6 +108,6 @@ In 2009 and 2010, a second or third call to a recent subscriber brought 41.2 sub
 
 ## See the work
 
-[Evidence review](EVIDENCE_REVIEW.md) · [SQL](../sql) · [Python](../python) · [Model card](model_card.md) · [Data dictionary](data_dictionary.md) · [SQL results](sql_results.txt)
+[Evidence review](EVIDENCE_REVIEW.md) · [SQL](../sql) · [Python](../python) · [Model card](model_card.md) · [Data dictionary](data_dictionary.md) · [SQL results](results/sql_results.txt)
 
 *Data: Moro, S., Rita, P., & Cortez, P. (2014). Bank Marketing. UCI Machine Learning Repository. https://doi.org/10.24432/C5K306. CC BY 4.0.*

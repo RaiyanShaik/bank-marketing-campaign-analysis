@@ -18,7 +18,7 @@ ORDER BY MIN(c.age);
 \echo '=== 11b. Is another call to the same person worth it? (2009-2010) ==='
 -- Marketing decision: whether past subscribers deserve more attempts than other people.
 -- The join makes one row per CALL. A yes is counted once, on the last recorded call.
--- Months are pooled here; docs/repeat_calls.csv makes the comparison within each month.
+-- Months are pooled here; docs/results/repeat_calls.csv makes the comparison within each month.
 WITH calls AS (
     SELECT c.poutcome, n AS call_number,
            CASE WHEN n = o.campaign THEN o.subscribed ELSE 0 END AS said_yes

@@ -83,4 +83,5 @@
 - Case study opening now states the rule and the gain of about 340 subscribers (owner approved).
 - Full rerun from the raw file reproduced every saved result. It led to the fair 2010 comparison above, and to two checks that support the rule: it beats random order without recent subscribers (35.4% at the top 30%, all 18 months), and recent subscribers respond as well 6 to 27 days after contact as within 5.
 - Owner republished with the fair comparison on 2026-12-19 at 04:19. Buttons and filters checked live; numbers match. Screenshots replaced.
+- Navigation (owner request): the README has a "Find what you need" table, proof links under every finding and two diagrams; `sql/`, `python/` and `docs/` have guides; loose result files moved to `docs/results/`; the empty `notebooks/` folder was removed. A full rerun gave identical results. 93 tests pass, including one that follows every local link.
 - Open: make the repo public; `v1.0` tag.

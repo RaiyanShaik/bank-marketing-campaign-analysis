@@ -30,13 +30,13 @@ def test_age_only_reorders_new_people_and_never_jumps_a_rule_level(contacts):
 
 
 def test_age_improves_the_rule():
-    table = pd.read_csv(ROOT / "docs/rule_with_age.csv")
+    table = pd.read_csv(ROOT / "docs/results/rule_with_age.csv")
     gaps = table[table["score"] == "rule_with_age minus simple_rule"]
     assert len(gaps) == 4 and (gaps["ci_low"] > 0).all()
 
 
 def test_repeat_calls_to_past_subscribers_beat_a_new_person():
-    table = pd.read_csv(ROOT / "docs/repeat_calls.csv")
+    table = pd.read_csv(ROOT / "docs/results/repeat_calls.csv")
     versus_new = table[table["comparison"].str.contains("vs new person")]
     assert len(versus_new) == 3 and (versus_new["ci_low"] > 1).all()
 
@@ -49,14 +49,14 @@ def test_half_of_lost_past_subscribers_got_one_call(contacts):
 
 def test_older_group_is_not_a_finding_without_retired_people():
     """The README says so: under 35 holds on its own, 60 and over does not."""
-    table = pd.read_csv(ROOT / "docs/age_checks.csv").set_index(["check", "age"])["ci_low"]
+    table = pd.read_csv(ROOT / "docs/results/age_checks.csv").set_index(["check", "age"])["ci_low"]
     assert (table["same month and channel"] > 1).all()
     strict = table["also without students and retired"]
     assert strict["under 35"] > 1 > strict["60 and over"]
 
 
 def test_rule_saves_calls_as_well_as_people():
-    table = pd.read_csv(ROOT / "docs/rule_effort.csv").query("share_of_people == 0.3")
+    table = pd.read_csv(ROOT / "docs/results/rule_effort.csv").query("share_of_people == 0.3")
     table = table.set_index("order")
     assert table.loc["simple_rule", "share_of_calls"] < 0.3
     assert (table.loc["simple_rule", "calls_per_subscription"]

@@ -23,10 +23,10 @@ transform:
 validate:
 	cat sql/validation/*.sql | $(PSQL)
 
-# Runs every SQL analysis, then the statistical tests, and saves the results in docs/.
+# Runs every SQL analysis, then the statistical tests, and saves the results in docs/results/.
 analyze:
-	cat sql/analysis/*.sql | $(PSQL) > docs/sql_results.txt
-	@echo "Saved docs/sql_results.txt"
+	cat sql/analysis/*.sql | $(PSQL) > docs/results/sql_results.txt
+	@echo "Saved docs/results/sql_results.txt"
 	$(PYTHON) python/analysis/significance.py
 	$(PYTHON) python/analysis/eda.py
 	$(PYTHON) python/analysis/campaign_efficiency.py
