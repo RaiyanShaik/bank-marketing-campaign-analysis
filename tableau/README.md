@@ -47,49 +47,53 @@ Colors: past subscriber blue `#257de0`, new person orange `#f47230`, past refusa
 
 ## Page 2: Response Drivers
 
-**Question:** who should we call, how, and how many times?
+**Question:** who should we call, how many of them are there, and how many times should we try?
 
 | Sheet | File | How to build it |
 |---|---|---|
-| What matters within the same month | `same_month_odds.csv` | `comparison` on Rows, `month_odds_ratio` on Columns, mark type **Circle**, color by `still_clear`. Add a constant reference line at 1. Put `day_ci_low` and `day_ci_high` in the tooltip. Sort by odds ratio |
-| Calls per subscription by history | `response_segments.csv` | Filter `segment_type` = Contact history. `segment` on Rows, `SUM([calls]) / SUM([subscriptions])` on Columns, bars. Filter `year` to one year, starting with 2010 |
-| Are repeat calls worth it? | `repeat_calls.csv` | `call_number` on Columns, `100 * SUM([subscriptions]) / SUM([calls])` on Rows, lines colored by `history`. Filter `year` to 2009 and 2010 |
-| Age among new people | `response_segments.csv` | Filter `segment_type` = Age (new people only). `segment` on Rows, `SUM([subscriptions]) / SUM([expected_subscriptions])` on Columns. Reference line at 1 |
+| Who says yes more often | `same_month_odds.csv` | `comparison` on Rows, `month_odds_ratio` on Columns, mark type **Circle**, color by `still_clear`. Reference line at 1. Put `day_ci_low` and `day_ci_high` in the tooltip. Sort by odds ratio |
+| Yes per 100 calls | `repeat_calls.csv` | `call_number` on Columns, `100 * SUM([subscriptions]) / SUM([calls])` on Rows, lines colored by `history`. Filter `year` to 2009 and 2010 |
+| Share of people contacted, Share of subscriptions, Calls needed per subscription | `response_segments.csv` | Three sheets. Filter `segment_type` = Contact history. `segment` on Rows; on Columns use `record_share`, `subscription_share`, and `SUM([calls]) / SUM([subscriptions])`. One single-value `year` filter moves all three, starting with 2010 |
 
 **Check your numbers**
 
 - Odds ratios: past subscribers 3.87, mobile 1.98, past refusals 0.67.
-- Calls per subscription in 2010: past subscriber 2.4, new person 4.3, past refusal 5.6.
-- Yes per 100 calls to past subscribers, 2009 and 2010: 36.2, 41.4, 40.7, then 23.2 for four or more.
-- Age index, all years: under 35 1.08, 35 to 59 0.93, 60 and over 1.12.
+- Yes per 100 calls to past subscribers: 36.2, 41.4, 40.7, then 23.2 for four or more.
 
-**Title:** Past subscribers come first, and deserve more than one call
-**Caption:** Odds ratios compare people contacted in the same month; above 1 means more likely to subscribe. The age index divides actual subscriptions by those expected at each month's average rate. The 60 and over result mostly reflects retired people. These are associations, not proof of cause.
+| Past subscribers | Share of people | Share of subscriptions | Calls per subscription |
+|---|---|---|---|
+| 2009 | 6% | 18% | 3.1 |
+| 2010 | 31% | 47% | 2.4 |
 
-Do not show calls per subscription for all years together: past refusals then look better than new people only because more of them were called in good months.
+**Title:** Past subscribers respond best, but most of the list is other people
+
+**Never compare groups across all years together.** Past subscribers would look better than they are (3% of contacts, 19% of subscriptions), because most were called in years when everyone responded well.
 
 ## Page 3: Predictive Targeting
 
-**Question:** if we can only call part of the list, how many subscribers do we miss?
-**Files:** `targeting_gains.csv`, `targeting_deciles.csv`, `calibration.csv`. Test period only: April 2009 to November 2010.
+**Question:** if we can only call part of the list, what do we win and what do we miss?
+**Files:** `call_list_plan.csv`, `targeting_gains.csv`, `targeting_deciles.csv`, `calibration.csv`. Test period only: April 2009 to November 2010.
 
 | Sheet | How to build it |
 |---|---|
+| Five headline numbers | `call_list_plan.csv`, filtered to Simple rule. One sheet each: people called, subscribers reached, subscribers missed, more than random order, calls per yes |
+| Subscribers reached by each order | `call_list_plan.csv`: `approach` on Rows, `subscribers_reached` on Columns. One single-value `list_called` filter (20%, 30%, 50%) moves this chart and the five numbers |
 | Subscribers found | `targeting_gains.csv`: `share_called` on Columns and `recall` on Rows, both as **Dimension** and continuous. Lines colored by `approach`. Filter out Rule with age |
-| Lift by tenth of the list | `targeting_deciles.csv`: `step` on Columns (discrete), `lift` on Rows, bars. Filter `approach` as a single-value list. Reference line at 1 |
-| Precision against recall | `targeting_gains.csv`: `recall` on Columns, `precision` on Rows, both as **Dimension**, lines colored by `approach` |
-| Can we trust the forecast? | `calibration.csv`: `mean_predicted` on Columns, `actual_rate` on Rows, both as **Dimension**, circles. Use the same 0 to 60% range on both axes |
+| Lift by tenth of the list | `targeting_deciles.csv`: `step` on Columns, `lift` on Rows, bars. Single-value `approach` filter without "All". Reference line at 1 |
+| Forecast check | `calibration.csv`: `mean_predicted` on Columns, `actual_rate` on Rows, circles, 0 to 60% on both axes |
+| What to do | A text box with the recommended order, the two tests, and why not to use the model |
 
-**Check your numbers**
+**Check your numbers** (simple rule)
 
-| Part of list called | Random | Model | Simple rule |
-|---|---|---|---|
-| 20% | 20.0% | 26.8% | 29.4% |
-| 30% | 30.0% | 38.0% | 41.2% |
-| 50% | 50.0% | 59.2% | 61.7% |
+| List called | People | Reached | Missed | More than random | Calls per yes |
+|---|---|---|---|---|---|
+| 20% | 2,471 | 893 | 2,141 | 286 | 5.6 |
+| 30% | 3,707 | 1,252 | 1,782 | 342 | 6.0 |
+| 50% | 6,178 | 1,873 | 1,161 | 356 | 6.8 |
 
-**Title:** A simple calling rule did at least as well as the model
-**Caption:** The rule: past subscribers first, past refusals last, mobile before landline. It was written after seeing all years, which favors it. The model predicted 8.6% response and the actual rate was 24.6%, so use it for order, never for forecasts.
+At 30%, the model reaches 1,152 and random order 910. Random order needs 8.6 calls per yes at every size. The gain of 342 has a 95% interval of about 300 to 365: the rule's share found (39.9% to 42.0%, `docs/model/model_vs_rule.csv`) minus 30%, times 3,034 subscribers.
+
+**Title:** Calling the best 30% of the list first reaches about 340 more subscribers than random order
 
 ## Finish and publish
 
@@ -97,5 +101,5 @@ Do not show calls per subscription for all years together: past refusals then lo
 2. Click each filter once and check that every chart on the page responds.
 3. After publishing, click the filters again on the live page. A fault can appear there that the app does not show.
 4. Edit the workbook in Tableau only after the last `make workbook`, which overwrites it.
-5. Save with **File > Save to Tableau Public**. This makes the workbook and its data public.
+5. Save with **File > Save to Tableau Public**. This makes the workbook and its data public. Open the Executive Overview page first, so the site starts there. Keep **tabs turned off** in the site's settings: they list all 22 charts, even hidden ones. The buttons at the top of each page move between the three pages.
 6. Save a screenshot of each page in `screenshots/` as `1_overview.png`, `2_drivers.png` and `3_targeting.png`.

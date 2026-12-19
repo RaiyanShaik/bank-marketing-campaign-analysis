@@ -62,4 +62,9 @@
 - Added `tableauhyperapi` (owner approved), because Tableau Public accepts only its own extract files. Usage reporting to Tableau is off.
 - **Fault found on the live page:** the Year filter changed only one chart, though it worked in the app. Tableau had saved it as one filter across three files, because all three filter a field called `year`. Page 1 now uses its own field name, with a test. History, Channel and the lift filter were correct.
 - Owner republished the fix. Every filter was clicked on the live page and the results matched the data.
+- **Pages 2 and 3 redesigned (owner decision):** a review found they explained the analysis but did not help a manager decide. Page 2 now shows how large each group is, instead of age. Page 3 now shows what calling 20, 30 or 50% of the list wins and misses, with a "What to do" box, instead of the precision chart.
+- **Caution found on the way:** over all years, past subscribers are 3% of contacts and 19% of subscriptions, but that gap is inflated by timing. The page compares groups within one year only.
+- **Two wording fixes:** the page 2 title now says most of the list is other people, which holds in every year. Page 3 now gives the 95% interval of the gain at 30% (about 300 to 365).
+- **Moving between pages:** Tableau Public's tabs listed all 22 charts, even those hidden in the workbook. Each page now has three buttons instead, and tabs are off.
+- Owner republished. The page buttons and every filter were clicked on the live site and matched the data. Screenshots replaced. 68 tests and 14 SQL checks pass.
 - Open: make the repo public; `v1.0` tag.

@@ -8,6 +8,7 @@ Run with: make workbook
 
 import logging
 import tempfile
+import uuid
 import zipfile
 from pathlib import Path
 from xml.sax.saxutils import quoteattr
@@ -31,21 +32,31 @@ SOURCE = "Source: Moro, Rita & Cortez (2014), UCI Bank Marketing, CC BY 4.0."
 INTEGER, RATE, DECIMAL = "n#,##0;-#,##0", "p0.0%", "n#,##0.0;-#,##0.0"
 TWO_DECIMALS = "n#,##0.00;-#,##0.00"
 
-# Page 1's year filter needs its own field name. When other files filter a field with the same name,
-# Tableau saves one filter across all of them, and on Tableau Public it then moves only one chart.
-RENAMED = {"campaign_monthly": {"year": "campaign_year"}}
+# A filter shared by several charts needs a field name no other file filters on. Otherwise Tableau
+# saves one filter across all those files, and on Tableau Public it then moves only one chart.
+RENAMED = {"campaign_monthly": {"year": "campaign_year"},
+           "response_segments": {"year": "segment_year"}}
+# Filters that move every chart built from the same file: (file, field) -> Tableau's group number.
+SHARED_FILTERS = {("campaign_monthly", "campaign_year"): 11, ("campaign_monthly", "history"): 12,
+                  ("campaign_monthly", "channel"): 13, ("response_segments", "segment_year"): 14,
+                  ("call_list_plan", "list_called"): 15}
 
-DIMENSIONS = {"year", "campaign_year", "step", "history", "channel", "segment_type", "segment", "call_number",
+DIMENSIONS = {"year", "campaign_year", "segment_year", "list_called", "step", "history", "channel", "segment_type", "segment", "call_number",
               "comparison", "still_clear", "approach", "period", "share_called", "recall",
               "precision", "mean_predicted", "actual_rate", "bin"}
 CONTINUOUS = {"share_called", "recall", "precision", "mean_predicted", "actual_rate"}
-CAPTIONS = {"campaign_year": "Year", "mean_predicted": "Predicted response", "actual_rate": "Actual response",
+CAPTIONS = {"campaign_year": "Year", "segment_year": "Year",
+            "list_called": "Share of the list we can call", "mean_predicted": "Predicted response", "actual_rate": "Actual response",
             "recall": "Share of subscribers found", "share_called": "Share of list called",
             "precision": "Response among those called", "step": "Tenth of the list (1 = call first)",
             "call_number": "Call number", "month_odds_ratio": "Odds ratio",
             "day_ci_low": "95% interval, low", "day_ci_high": "95% interval, high",
             "still_clear": "Is the difference clear?"}
 FORMATS = {**dict.fromkeys(["recall", "share_called", "precision"], "p0%"),
+           **dict.fromkeys(["record_share", "subscription_share"], "p0%"),
+           **dict.fromkeys(["people_called", "subscribers_reached", "subscribers_missed",
+                            "extra_vs_random"], INTEGER),
+           "calls_per_subscription": DECIMAL,
            **dict.fromkeys(["mean_predicted", "actual_rate"], "p0%"),
            **dict.fromkeys(["calls", "subscriptions", "records"], INTEGER),
            **dict.fromkeys(["lift", "month_odds_ratio", "day_ci_low", "day_ci_high"], TWO_DECIMALS)}
@@ -139,7 +150,12 @@ class Source:
 
 SOURCES = {name: Source(name) for name in (
     "campaign_monthly", "response_segments", "repeat_calls", "same_month_odds",
-    "targeting_gains", "targeting_deciles", "calibration")}
+    "targeting_gains", "targeting_deciles", "calibration", "call_list_plan")}
+
+
+def fixed_id(kind: str, name: str) -> str:
+    """A repeatable id for a sheet or its window, so page buttons know where to go."""
+    return "{" + str(uuid.uuid5(uuid.NAMESPACE_URL, f"{kind}/{name}")).upper() + "}"
 
 
 class Sheet:
@@ -158,11 +174,11 @@ class Sheet:
 
     def filter_xml(self) -> str:
         parts = []
-        for group, column in enumerate(self.shared, start=11):
+        for column in self.shared:
             level = self.data.instance(column, "None")[0]
             parts.append(
                 f"<filter class='categorical' column='[{self.data.id}].{level}' "
-                f"filter-group='{group}'><groupfilter function='level-members' level='{level}' "
+                f"filter-group='{SHARED_FILTERS[self.data.name, column]}'><groupfilter function='level-members' level='{level}' "
                 "user:ui-enumeration='all' user:ui-marker='enumerate' /></filter>")
         for column, values in self.filters.items():
             level = self.data.instance(column, "None")[0]
@@ -173,7 +189,9 @@ class Sheet:
                 "<groupfilter function='union' user:ui-domain='database' "
                 "user:ui-enumeration='inclusive' user:ui-marker='enumerate'>"
                 + "".join(members) + "</groupfilter>")
-            parts.append(f"<filter class='categorical' column='[{self.data.id}].{level}'>"
+            group = SHARED_FILTERS.get((self.data.name, column))
+            group = f" filter-group='{group}'" if group else ""
+            parts.append(f"<filter class='categorical' column='[{self.data.id}].{level}'{group}>"
                          f"{body}</filter>")
         return "".join(parts)
 
@@ -251,7 +269,8 @@ class Sheet:
             f"<breakdown value='auto' /></view><mark class='{self.mark}' />"
             f"<encodings>{encodings}</encodings>{line}{big}<style><style-rule element='mark'>"
             f"{labels}{paint}</style-rule></style></pane></panes>"
-            f"<rows>{shelf(self.rows)}</rows><cols>{shelf(self.cols)}</cols></table></worksheet>")
+            f"<rows>{shelf(self.rows)}</rows><cols>{shelf(self.cols)}</cols></table>"
+            f"<simple-id uuid='{fixed_id('sheet', self.name)}' /></worksheet>")
 
 
 SHARED = ("campaign_year", "history", "channel")
@@ -270,7 +289,21 @@ def monthly(name: str, field: tuple[str, str], mark: str, paint: str) -> Sheet:
                  axis=[(MONTH, "cols", "")])
 
 
+def by_history(name: str, field: tuple[str, str], paint: str) -> Sheet:
+    return Sheet(name, "response_segments", name, rows=[("segment", "None")], cols=[field], label=field,
+                 filters={"segment_type": ["Contact history"], "segment_year": [2010]}, paint=paint,
+                 sort=(("segment", "None"), ("cps", "User"), "ASC"), axis=[(field, "cols", "")])
+
+
+def plan_number(name: str, column: str, title: str = "") -> Sheet:
+    """A headline number for the simple rule at the chosen list size."""
+    return Sheet(name, "call_list_plan", title or name, mark="Text", label=(column, "Sum"), big=True,
+                 filters={"approach": ["Simple rule"], "list_called": ["30%"]})
+
+
 ORDER = ["Simple rule", "Model", "Random order"]
+PLAN = SOURCES["call_list_plan"].frame
+RANDOM_CALLS = PLAN.loc[PLAN["approach"] == "Random order", "calls_per_subscription"].iloc[0]
 SHEETS = [
     kpi("Calls made", ("calls", "Sum")), kpi("Subscriptions won", ("subscriptions", "Sum")),
     kpi("Response rate", ("rate", "User")), kpi("Calls per subscription", ("cps", "User")),
@@ -283,33 +316,35 @@ SHEETS = [
     monthly("Calls by month", ("calls", "Sum"), "Bar", GRAY),
     monthly("Subscriptions by month", ("subscriptions", "Sum"), "Bar", BLUE),
     monthly("Response rate by month", ("rate", "User"), "Line", ORANGE),
-    Sheet("Same-month odds", "same_month_odds", "Odds of subscribing, same month (1 = no difference)",
+    Sheet("Same-month odds", "same_month_odds", "Who says yes more often, same month (1 = no difference)",
           rows=[("comparison", "None")], cols=[("month_odds_ratio", "Avg")], mark="Circle",
           color=("still_clear", "None"), label=("month_odds_ratio", "Avg"),
           tooltip=[("day_ci_low", "Avg"), ("day_ci_high", "Avg")],
           sort=(("comparison", "None"), ("month_odds_ratio", "Avg"), "DESC"), line_at=1,
           axis=[(("month_odds_ratio", "Avg"), "cols", "Odds ratio")], wide=(("comparison", "None"), 235)),
-    Sheet("Calls per subscription by history", "response_segments",
-          "Calls needed per subscription, 2010", rows=[("segment", "None")], cols=[("cps", "User")],
-          label=("cps", "User"), filters={"segment_type": ["Contact history"], "year": [2010]},
-          sort=(("segment", "None"), ("cps", "User"), "ASC")),
+    by_history("Share of people contacted", ("record_share", "Sum"), GRAY),
+    by_history("Share of subscriptions", ("subscription_share", "Sum"), BLUE),
+    by_history("Calls needed per subscription", ("cps", "User"), BLUE),
     Sheet("Repeat calls", "repeat_calls", "Yes per 100 calls, by call number (2009–2010)",
           rows=[("per100", "User")], cols=[("call_number", "None")], mark="Line",
           color=("history", "None"), label=("per100", "User"), filters={"year": [2009, 2010]}),
-    Sheet("Age among new people", "response_segments",
-          "New people by age: actual ÷ expected subscriptions", rows=[("segment", "None")],
-          cols=[("index", "User")], label=("index", "User"),
-          filters={"segment_type": ["Age (new people only)"]},
-          sort=(("segment", "None"), ("index", "User"), "DESC"), line_at=1),
+    plan_number("People called", "people_called"),
+    plan_number("Subscribers reached", "subscribers_reached"),
+    plan_number("Subscribers missed", "subscribers_missed"),
+    plan_number("More than random order", "extra_vs_random"),
+    plan_number("Calls per yes", "calls_per_subscription",
+                f"Calls per yes (random: {RANDOM_CALLS:.1f})"),
+    Sheet("Reached by each order", "call_list_plan", "Subscribers reached by calling the same number of people",
+          rows=[("approach", "None")], cols=[("subscribers_reached", "Sum")],
+          color=("approach", "None"), label=("subscribers_reached", "Sum"),
+          filters={"list_called": ["30%"]}, axis=[(("subscribers_reached", "Sum"), "cols", "Subscribers reached")],
+          sort=(("approach", "None"), ("subscribers_reached", "Sum"), "DESC")),
     Sheet("Subscribers found", "targeting_gains", "Subscribers found as more of the list is called",
           rows=[("recall", "None")], cols=[("share_called", "None")], mark="Line",
           color=("approach", "None"), filters={"approach": ORDER}),
     Sheet("Lift by tenth", "targeting_deciles", "Lift by tenth of the list (1 = average)",
           rows=[("lift", "Sum")], cols=[("step", "None")], label=("lift", "Sum"),
           color=("approach", "None"), filters={"approach": ["Simple rule"]}, line_at=1),
-    Sheet("Precision and recall", "targeting_gains", "Response among those called, as reach grows",
-          rows=[("precision", "None")], cols=[("recall", "None")], mark="Line",
-          color=("approach", "None"), filters={"approach": ORDER}),
     Sheet("Forecast check", "calibration", "Actual response was far above the model's forecast",
           rows=[("actual_rate", "None")], cols=[("mean_predicted", "None")], mark="Circle",
           ranges=[(("actual_rate", "None"), "rows", 0, 0.6),
@@ -321,9 +356,9 @@ BY_NAME = {sheet.name: sheet for sheet in SHEETS}
 class Page:
     """A dashboard: title, caption, then charts and controls placed in percent."""
 
-    def __init__(self, name, title, caption, charts, controls=()):
+    def __init__(self, name, title, caption, charts, controls=(), notes=None):
         self.name, self.title, self.caption = name, title, caption
-        self.charts, self.controls = charts, controls
+        self.charts, self.controls, self.notes = charts, controls, notes
 
     def xml(self) -> str:
         zones, number = [], 2
@@ -338,13 +373,29 @@ class Page:
             return (f"<formatted-text><run bold='{bold}' fontcolor='{color}' fontsize='{size}'>"
                     f"{content.replace('&', '&amp;')}</run></formatted-text>")
 
-        place(0, 0, 100, 7, "type='text'", text(self.title, 18, INK, "true"))
+        place(0, 0, 100, 6, "type='text'", text(self.title, 18, INK, "true"))
+        # Buttons to the other pages: Tableau Public shows hidden charts as tabs, so tabs stay off.
+        for position, page in enumerate(PAGES):
+            here = page is self
+            back, front = (INK, "#ffffff") if here else ("#e6e6e6", INK)
+            place(position * 18, 6, 17.5, 4, "type='dashboard-object'", (
+                f"<button action='tabdoc:goto-sheet window-id=&quot;{fixed_id('window', page.name)}&quot;' "
+                f"button-type='text'><button-visual-state><caption>{page.name}</caption>"
+                f"<button-caption-font-style fontcolor='{front}' fontsize='10' />"
+                f"<format attr='background-color' value='{back}' />"
+                "</button-visual-state></button>"))
         for name, x, y, w, h in self.charts:
-            place(x, y, w, h, f"name={q(name)} show-title='true'")
+            place(x, *self.below_buttons(y, h, w), f"name={q(name)} show-title='true'")
         for kind, name, column, mode, x, y, w, h in self.controls:
             sheet = BY_NAME[name]
             mode = f" mode='{mode}' show-all='false'" if mode else ""
-            place(x, y, w, h, f"name={q(name)} param='{sheet.ref((column, 'None'))}' type='{kind}'{mode}")
+            place(x, *self.below_buttons(y, h, w), f"name={q(name)} param='{sheet.ref((column, 'None'))}' type='{kind}'{mode}")
+        if self.notes:
+            heading, lines, *box = self.notes
+            x, y, w, h = box
+            place(x, *self.below_buttons(y, h, w), "type='text'", (
+                f"<formatted-text><run bold='true' fontcolor='{INK}' fontsize='13'>{heading}&#10;</run>"
+                f"<run fontcolor='{INK}' fontsize='10'>{'&#10;&#10;'.join(lines)}</run></formatted-text>"))
         place(0, 92, 100, 8, "type='text'", text(f"{self.caption} {SOURCE}", 9, MUTED))
         used = sorted({BY_NAME[c[0]].data.name for c in self.charts})
         sources = "".join(f"<datasource caption={q(n.replace('_', ' '))} name='{SOURCES[n].id}' />"
@@ -362,13 +413,21 @@ class Page:
         return (f"<dashboard name={q(self.name)}><style /><size maxheight='800' maxwidth='1200' "
                 f"minheight='800' minwidth='1200' /><datasources>{sources}</datasources>"
                 f"{dependencies}<zones><zone h='100000' id='2' type='layout-basic' w='100000' "
-                f"x='0' y='0'>{''.join(zones)}</zone></zones></dashboard>")
+                f"x='0' y='0'>{''.join(zones)}</zone></zones>"
+                f"<simple-id uuid='{fixed_id('sheet', self.name)}' /></dashboard>")
+
+    @staticmethod
+    def below_buttons(y: float, h: float, w: float) -> tuple[float, float, float]:
+        """Squeeze the space from 7 to 92% into 10.5 to 92%, leaving room for the buttons."""
+        scale = (92 - 10.5) / (92 - 7)
+        return 10.5 + (y - 7) * scale, w, h * scale
 
     def window(self, first: bool) -> str:
         views = "".join(f"<viewpoint name={q(c[0])}><zoom type='entire-view' /></viewpoint>"
                         for c in self.charts)
         return (f"<window class='dashboard'{' maximized=\"true\"' if first else ''} "
-                f"name={q(self.name)}><viewpoints>{views}</viewpoints><active id='-1' /></window>")
+                f"name={q(self.name)}><viewpoints>{views}</viewpoints><active id='-1' />"
+                f"<simple-id uuid='{fixed_id('window', self.name)}' /></window>")
 
 
 PAGES = [
@@ -385,39 +444,59 @@ PAGES = [
           ("filter", "Calls by month", "history", "", 84, 25, 16, 18),
           ("filter", "Calls by month", "channel", "", 84, 41, 16, 14)]),
     Page("Response Drivers",
-         "Past subscribers come first, and deserve more than one call",
-         "Odds ratios compare people contacted in the same month; above 1 means more likely to "
-         "subscribe. Expected subscriptions use each month's average rate. The 60 and over result mostly reflects retired people. These are "
-         "associations, not proof of cause.",
-         [("Same-month odds", 0, 7, 50, 50), ("Calls per subscription by history", 0, 57, 50, 35),
-          ("Repeat calls", 50, 7, 37, 50), ("Age among new people", 50, 57, 50, 35)],
+         "Past subscribers respond best, but most of the list is other people",
+         "The bottom row compares groups within the chosen year, because response differed so much between "
+         "years. Odds ratios compare people contacted in the same month; above 1 means more likely to "
+         "subscribe. These are associations, not proof of cause.",
+         [("Same-month odds", 0, 7, 50, 50), ("Repeat calls", 50, 7, 37, 50),
+          ("Share of people contacted", 0, 57, 29, 35), ("Share of subscriptions", 29, 57, 29, 35),
+          ("Calls needed per subscription", 58, 57, 29, 35)],
          [("color", "Repeat calls", "history", "", 87, 7, 13, 18),
-          ("color", "Same-month odds", "still_clear", "", 87, 25, 13, 14)]),
+          ("color", "Same-month odds", "still_clear", "", 87, 25, 13, 14),
+          ("filter", "Share of people contacted", "segment_year", "radiolist", 87, 57, 13, 18)]),
     Page("Predictive Targeting",
-         "A simple calling rule did at least as well as the model",
-         "Rule: past subscribers first, past refusals last, mobile before landline. It was written "
-         "after seeing all years, which favors it. Test period only, April 2009 to November 2010. "
-         "The model predicted 8.6% response and the actual rate was 24.6%, so use the model for order, "
-         "never for forecasts.",
-         [("Subscribers found", 0, 7, 43, 43), ("Precision and recall", 43, 7, 43, 43),
-          ("Lift by tenth", 0, 50, 43, 42), ("Forecast check", 43, 50, 43, 42)],
-         [("color", "Subscribers found", "approach", "", 86, 7, 14, 18),
-          ("filter", "Lift by tenth", "approach", "radiolist", 86, 50, 14, 22)]),
+         "Calling the best 30% of the list first reaches about 340 more subscribers than random order",
+         "Numbers at the top are for the simple rule. Test period only: April 2009 to November 2010, 12,357 "
+         "people, 3,034 subscribers. At 30%, the gain over random order is 342, with a 95% interval of about "
+         "300 to 365. The rule was written after seeing all years, which favors it, so its "
+         "true gain may be smaller. Call costs are not in the data, so profit is not shown.",
+         [("People called", 0, 7, 16, 14), ("Subscribers reached", 16, 7, 16, 14),
+          ("Subscribers missed", 32, 7, 16, 14), ("More than random order", 48, 7, 16, 14),
+          ("Calls per yes", 64, 7, 20, 14),
+          ("Reached by each order", 0, 21, 42, 33), ("Subscribers found", 42, 21, 42, 33),
+          ("Lift by tenth", 38, 54, 28, 38), ("Forecast check", 66, 54, 18, 38)],
+         [("filter", "People called", "list_called", "radiolist", 84, 7, 16, 14),
+          ("color", "Subscribers found", "approach", "", 84, 21, 16, 14),
+          ("filter", "Lift by tenth", "approach", "radiolist", 84, 54, 16, 18)],
+         ("What to do", [
+             "1. Call past subscribers first, then new people, then past refusals. Within each group, call "
+             "mobile numbers before landlines.",
+             "2. Test allowing past subscribers up to three calls instead of one. About 6 months.",
+             "3. Test the calling order before a full rollout: call half of each month's list in this order and half in random "
+             "order. That takes about 5 months at 2009 volumes, or 19 if the true gain is half as large.",
+             "4. Use the simple rule, not the model. The model ranked people no better, and it forecast 8.6% "
+             "response when the actual rate was 24.6%."], 0, 54, 38, 38)),
 ]
 
 
 def sheet_window(sheet: Sheet) -> str:
     edge = "".join(f"<strip size='31'><card type='{c}' /></strip>" for c in ("columns", "rows", "title"))
-    return (f"<window class='worksheet' name={q(sheet.name)}><cards><edge name='left'>"
+    # Hidden in the app. Tableau Public still lists hidden charts when its tabs are on.
+    return (f"<window class='worksheet' hidden='true' name={q(sheet.name)}><cards><edge name='left'>"
             "<strip size='160'><card type='pages' /><card type='filters' /><card type='marks' />"
-            f"</strip></edge><edge name='top'>{edge}</edge></cards></window>")
+            f"</strip></edge><edge name='top'>{edge}</edge></cards>"
+            f"<simple-id uuid='{fixed_id('window', sheet.name)}' /></window>")
 
 
 def workbook() -> str:
     return (
         "<?xml version='1.0' encoding='utf-8' ?>\n"
         "<workbook source-build='0.0.0 (0000.0.0.0)' source-platform='mac' version='18.1' "
-        "xmlns:user='http://www.tableausoftware.com/xml/user'><preferences />"
+        "xmlns:user='http://www.tableausoftware.com/xml/user'>"
+        # Newer features must be declared before they are used: page buttons and fixed page ids.
+        "<document-format-change-manifest><BasicButtonObject /><BasicButtonObjectTextSupport />"
+        "<SheetIdentifierTracking /><WindowsPersistSimpleIdentifiers />"
+        "</document-format-change-manifest><preferences />"
         f"<datasources>{''.join(s.xml() for s in SOURCES.values())}</datasources>"
         f"<worksheets>{''.join(s.xml() for s in SHEETS)}</worksheets>"
         f"<dashboards>{''.join(p.xml() for p in PAGES)}</dashboards>"
@@ -443,7 +522,8 @@ def write_extracts(folder: Path) -> None:
                 connection.catalog.create_schema("Extract")
                 connection.catalog.create_table(definition)
                 with Inserter(connection, definition) as inserter:
-                    inserter.add_rows(frame.astype(object).itertuples(index=False, name=None))
+                    frame = frame.astype(object).where(frame.notna(), None)
+                    inserter.add_rows(frame.itertuples(index=False, name=None))
                     inserter.execute()
 
 
