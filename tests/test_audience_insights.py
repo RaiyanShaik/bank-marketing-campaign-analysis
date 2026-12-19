@@ -45,3 +45,19 @@ def test_half_of_lost_past_subscribers_got_one_call(contacts):
     lost = contacts[(contacts["poutcome"] == "success") & (contacts["period"] >= "2009")
                     & (contacts["subscribed"] == 0)]
     assert len(lost) == 447 and (lost["campaign"] == 1).sum() == 225
+
+
+def test_older_group_is_not_a_finding_without_retired_people():
+    """The README says so: under 35 holds on its own, 60 and over does not."""
+    table = pd.read_csv(ROOT / "docs/age_checks.csv").set_index(["check", "age"])["ci_low"]
+    assert (table["same month and channel"] > 1).all()
+    strict = table["also without students and retired"]
+    assert strict["under 35"] > 1 > strict["60 and over"]
+
+
+def test_rule_saves_calls_as_well_as_people():
+    table = pd.read_csv(ROOT / "docs/rule_effort.csv").query("share_of_people == 0.3")
+    table = table.set_index("order")
+    assert table.loc["simple_rule", "share_of_calls"] < 0.3
+    assert (table.loc["simple_rule", "calls_per_subscription"]
+            < table.loc["random", "calls_per_subscription"])

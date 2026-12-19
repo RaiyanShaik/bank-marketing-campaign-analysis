@@ -40,8 +40,8 @@ model:
 test:
 	.venv/bin/pytest -q
 
-# Not built yet: fails on purpose until Day 4.
+# Small summary files for the Tableau dashboards.
 export:
-	@echo "make $@: not implemented yet" && exit 1
+	$(PYTHON) python/analysis/export_tableau.py
 
 all: setup db-up load transform validate analyze model export test

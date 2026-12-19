@@ -1,0 +1,10 @@
+order,share_of_people,share_of_calls,share_of_subscribers,calls_per_subscription
+random,0.2,0.2,0.2,8.55
+random,0.3,0.3,0.3,8.55
+random,0.5,0.5,0.5,8.55
+simple_rule,0.2,0.193,0.2943,5.607
+simple_rule,0.3,0.2911,0.4125,6.034
+simple_rule,0.5,0.491,0.6172,6.802
+rule_with_age,0.2,0.1976,0.3059,5.523
+rule_with_age,0.3,0.2983,0.4316,5.909
+rule_with_age,0.5,0.4936,0.6273,6.728

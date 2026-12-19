@@ -48,3 +48,14 @@
 - **Repeat calls:** a second or third call to a past subscriber beat a first call to a new person (odds 3.23), and half of the past subscribers who did not sign up got one call. This refines the Day 2 call cap: the limit should depend on history.
 - The published rule, test plan and model comparison still use the original rule without age.
 - Explored and left out: days since the last campaign, number of earlier contacts.
+
+## Day 4: 2026-12-19 (built; dashboards and publishing open)
+- `make export` writes seven summary files for Tableau. Tests confirm they add up to 41,188 records, 105,754 calls and 4,640 subscriptions. Build guide with check numbers: `tableau/README.md`.
+- Wrote `docs/CASE_STUDY.md` and shortened `README.md`; detail moved to the case study.
+- **Insight review (one pass):**
+  - Changed: "60 and over" mostly reflects retired people; without them there is no clear effect. Under 35 holds within month and channel.
+  - Changed: age improved the rule in 2009 but not in 2010, and a test would take about 28 months at 2009 volumes. It is now only a tie-breaker.
+  - Confirmed: the rule saves calls, not only people (6.0 calls per subscription against 8.6 in the top 30%).
+  - New: allowing past subscribers three calls instead of one can be tested in about 6 months, even at half the gain.
+- **Clean clone:** rebuilt from a fresh clone with an empty database, using the saved data file (checksum matched). All targets ran, 14 SQL checks and 58 tests passed, and every committed result file was reproduced exactly.
+- Open: owner builds the workbook; then the Tableau link, screenshots, publishing and the `v1.0` tag.

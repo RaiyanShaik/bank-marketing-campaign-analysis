@@ -3,6 +3,9 @@
   new_people_by_age.csv      do some ages respond better among people never contacted before?
   rule_with_age.csv          does adding age to the calling rule find more subscribers?
   repeat_calls.csv           is a repeat call to a past subscriber better than a new person?
+  age_checks.csv             is the age effect really about channel, students or retired people?
+  rule_effort.csv            does the rule save calls, or only move them?
+  idea_test_plans.csv        people and months needed to test both ideas
 
 Every comparison is made within the same month, with intervals that redraw whole calling
 days. The age groups were chosen after looking at the data, so treat them as ideas to test.
@@ -15,12 +18,15 @@ import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
 
-from analysis.campaign_efficiency import ROUNDS, WORKERS, month_odds_ratio
+from statsmodels.stats.power import NormalIndPower
+from statsmodels.stats.proportion import proportion_effectsize
+
+from analysis.campaign_efficiency import LIST_SHARE, ROUNDS, WORKERS, month_odds_ratio
 from analysis.significance import load_contacts
 from config import ROOT
 from features.calling_days import calling_day, resample_days
 from features.model_features import load_model_data, split_by_time
-from modeling.evaluation import SEED, compare_scores
+from modeling.evaluation import SEED, capture, compare_scores
 from modeling.train import rule_score
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
@@ -96,6 +102,75 @@ def repeat_calls(frame: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def age_checks(frame: pd.DataFrame) -> pd.DataFrame:
+    """Repeat the age comparison within month and channel, then without students and retired."""
+    new = frame[frame["poutcome"] == "nonexistent"].copy()
+    # same_month groups by period, so a month-and-channel label compares within both.
+    new["period"] = new["period"] + " " + new["contact"]
+    new = new.sort_values(["period", "contact_id"])
+    new["calling_day"] = new.groupby(["period", "calling_day"], sort=False).ngroup()
+    rows = []
+    for check, part in (
+        ("same month and channel", new),
+        ("also without students and retired", new[~new["job"].isin(["student", "retired"])]),
+    ):
+        age = part["age"].to_numpy()
+        middle = (age >= 35) & (age <= 59)
+        for label, (low, high) in AGE_GROUPS.items():
+            rows.append({"check": check, "age": label, "compared_with": "35 to 59",
+                         **same_month(part, "subscribed", (age >= low) & (age <= high), middle)})
+    return pd.DataFrame(rows)
+
+
+def rule_effort(test: pd.DataFrame) -> pd.DataFrame:
+    """Share of calls, not only of people, used by the first part of each month's list."""
+    y, calls = test["subscribed"].to_numpy(), test["campaign"].to_numpy()
+    period = test["period"].to_numpy()
+    rows = []
+    for name, score in (("random", np.zeros(len(test))), ("simple_rule", rule_score(test)),
+                        ("rule_with_age", rule_with_age(test))):
+        for share in (0.2, 0.3, 0.5):
+            used, found = capture(calls, score, period, share), capture(y, score, period, share)
+            rows.append({
+                "order": name, "share_of_people": share, "share_of_calls": used,
+                "share_of_subscribers": found,
+                "calls_per_subscription": used * calls.sum() / (found * y.sum())})
+    return pd.DataFrame(rows)
+
+
+def people_per_group(base: float, other: float) -> int:
+    """80% power, 5% two-sided."""
+    effect = abs(proportion_effectsize(other, base))
+    return int(np.ceil(NormalIndPower().solve_power(effect, power=0.8, alpha=0.05)))
+
+
+def idea_test_plans(frame: pd.DataFrame) -> pd.DataFrame:
+    rows = []
+    for year in ("2009", "2010"):
+        part = frame[frame["period"].str[:4] == year]
+        y, period = part["subscribed"].to_numpy(), part["period"].to_numpy()
+        plain, aged = (capture(y, score, period, LIST_SHARE) / LIST_SHARE * y.mean()
+                       for score in (rule_score(part), rule_with_age(part)))
+        row = {"idea": f"add age to the rule, {year} conditions", "base": plain, "new": aged}
+        if aged > plain:  # with no gain there is nothing to test
+            called = people_per_group(plain, aged)
+            monthly = len(part) / part["period"].nunique()
+            row |= {"per_group": called, "months": 2 * called / LIST_SHARE / monthly}
+        rows.append(row)
+    # Stopping after one call keeps only first-call subscriptions. Up to three calls is what
+    # the bank achieved, though it did not call everyone three times.
+    past = frame[(frame["poutcome"] == "success") & (frame["period"] >= "2009")]
+    won = past["subscribed"] == 1
+    one, three = (won & (past["campaign"] == 1)).mean(), (won & (past["campaign"] <= 3)).mean()
+    monthly = len(past) / past["period"].nunique()
+    for label, rate in (("as observed", three), ("half the gain", one + (three - one) / 2)):
+        called = people_per_group(one, rate)
+        rows.append({"idea": f"past subscribers: up to 3 calls instead of 1, {label}",
+                     "base": one, "new": rate, "per_group": called,
+                     "months": 2 * called / monthly})
+    return pd.DataFrame(rows)
+
+
 def main() -> None:
     frame = load_contacts()
     frame["calling_day"] = calling_day(frame)
@@ -108,6 +183,9 @@ def main() -> None:
         "new_people_by_age": new_people_by_age(frame),
         "rule_with_age": comparison,
         "repeat_calls": repeat_calls(frame),
+        "age_checks": age_checks(frame),
+        "rule_effort": rule_effort(test),
+        "idea_test_plans": idea_test_plans(frame),
     }.items():
         results.to_csv(ROOT / "docs" / f"{name}.csv", index=False, float_format="%.4g")
         log.info("saved docs/%s.csv (%d rows)", name, len(results))
