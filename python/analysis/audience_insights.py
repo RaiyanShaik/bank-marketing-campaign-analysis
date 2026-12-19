@@ -1,0 +1,117 @@
+"""Two follow-up questions about who to call, and how often.
+
+  new_people_by_age.csv      do some ages respond better among people never contacted before?
+  rule_with_age.csv          does adding age to the calling rule find more subscribers?
+  repeat_calls.csv           is a repeat call to a past subscriber better than a new person?
+
+Every comparison is made within the same month, with intervals that redraw whole calling
+days. The age groups were chosen after looking at the data, so treat them as ideas to test.
+Run with: make analyze
+"""
+
+import logging
+
+import numpy as np
+import pandas as pd
+from joblib import Parallel, delayed
+
+from analysis.campaign_efficiency import ROUNDS, WORKERS, month_odds_ratio
+from analysis.significance import load_contacts
+from config import ROOT
+from features.calling_days import calling_day, resample_days
+from features.model_features import load_model_data, split_by_time
+from modeling.evaluation import SEED, compare_scores
+from modeling.train import rule_score
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+log = logging.getLogger("audience_insights")
+
+AGE_GROUPS = {"under 35": (0, 34), "60 and over": (60, 120)}
+
+
+def call_table(frame: pd.DataFrame) -> pd.DataFrame:
+    """One row per call. A yes is counted on the last call made to that person."""
+    calls = frame.loc[frame.index.repeat(frame["campaign"])].copy()
+    calls["call_number"] = calls.groupby("contact_id").cumcount() + 1
+    calls["said_yes"] = np.where(
+        calls["call_number"] == calls["campaign"], calls["subscribed"], 0)
+    return calls
+
+
+def same_month(frame: pd.DataFrame, yes: str, first: np.ndarray, second: np.ndarray) -> dict:
+    """Same-month odds ratio of first against second, redrawing whole calling days."""
+    y, day = frame[yes].to_numpy(), frame["calling_day"].to_numpy()
+    period = frame["period"].to_numpy()
+    month, names = pd.factorize(period)
+
+    def ratio(rows) -> float:
+        return month_odds_ratio(y[rows], first[rows], second[rows], month[rows], len(names))
+
+    draws = Parallel(n_jobs=WORKERS, prefer="threads")(
+        delayed(lambda i: ratio(resample_days(day, period, np.random.default_rng([SEED, i]))))(i)
+        for i in range(ROUNDS))
+    low, high = np.percentile(draws, [2.5, 97.5])
+    return {
+        "count": int(first.sum()), "yes": int(y[first].sum()), "rate": y[first].mean(),
+        "other_count": int(second.sum()), "other_rate": y[second].mean(),
+        "month_odds_ratio": ratio(slice(None)), "ci_low": low, "ci_high": high}
+
+
+def new_people_by_age(frame: pd.DataFrame) -> pd.DataFrame:
+    new = frame[frame["poutcome"] == "nonexistent"]
+    late = new["period"] >= "2009"
+    rows = []
+    for years, part in (("2008", new[~late]), ("2009-2010", new[late]), ("all", new)):
+        age = part["age"].to_numpy()
+        middle = (age >= 35) & (age <= 59)
+        for label, (low, high) in AGE_GROUPS.items():
+            rows.append({"years": years, "age": label, "compared_with": "35 to 59",
+                         **same_month(part, "subscribed", (age >= low) & (age <= high), middle)})
+    return pd.DataFrame(rows)
+
+
+def rule_with_age(frame: pd.DataFrame) -> np.ndarray:
+    """The calling rule, with under-35s and over-60s first among new people on one channel."""
+    preferred = (frame["age"] < 35) | (frame["age"] >= 60)
+    bonus = preferred & (frame["poutcome"] == "nonexistent")
+    return rule_score(frame) + 0.1 * bonus.to_numpy()  # less than one step of the rule
+
+
+def repeat_calls(frame: pd.DataFrame) -> pd.DataFrame:
+    """2009-2010 only: past subscribers barely existed in 2008."""
+    calls = call_table(frame[frame["period"] >= "2009"])
+    past = (calls["poutcome"] == "success").to_numpy()
+    new = (calls["poutcome"] == "nonexistent").to_numpy()
+    number = calls["call_number"].to_numpy()
+    second_third = (number == 2) | (number == 3)
+    rows = []
+    for label, first, second in (
+        ("Past subscriber, call 1 vs new person, call 1", past & (number == 1), new & (number == 1)),
+        ("Past subscriber, calls 2-3 vs new person, call 1", past & second_third, new & (number == 1)),
+        ("Past subscriber, calls 4+ vs new person, call 1", past & (number >= 4), new & (number == 1)),
+        ("Past subscriber, calls 2-3 vs own call 1", past & second_third, past & (number == 1)),
+        ("Past subscriber, calls 4+ vs own call 1", past & (number >= 4), past & (number == 1)),
+    ):
+        rows.append({"comparison": label, **same_month(calls, "said_yes", first, second)})
+    return pd.DataFrame(rows)
+
+
+def main() -> None:
+    frame = load_contacts()
+    frame["calling_day"] = calling_day(frame)
+    _, test = split_by_time(load_model_data())
+    comparison = compare_scores(
+        test["subscribed"].to_numpy(),
+        {"rule_with_age": rule_with_age(test), "simple_rule": rule_score(test)},
+        test["period"].to_numpy(), test["calling_day"].to_numpy())
+    for name, results in {
+        "new_people_by_age": new_people_by_age(frame),
+        "rule_with_age": comparison,
+        "repeat_calls": repeat_calls(frame),
+    }.items():
+        results.to_csv(ROOT / "docs" / f"{name}.csv", index=False, float_format="%.4g")
+        log.info("saved docs/%s.csv (%d rows)", name, len(results))
+
+
+if __name__ == "__main__":
+    main()

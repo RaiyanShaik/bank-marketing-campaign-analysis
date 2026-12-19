@@ -41,3 +41,10 @@
 - **New, association only:** busier days had lower response within the same month. It holds among people called once, so it is not caused by how records are dated. List quality may explain it.
 - The rule added almost nothing in 2008, when few people had a history. Ordering new people remains an open gap.
 - Day 4: the Executive Overview should show calls and subscriptions beside the response rate.
+
+### Day 3 follow-up: audience insights
+- Added query 11 and `python/analysis/audience_insights.py`, both checked within the same month and by calling day.
+- **Age among new people:** under 35 and 60+ beat 35 to 59. Adding this to the rule lifts the top-30% share found from 41.2% to 43.2%. Age groups were chosen after seeing the data, so it needs a new test.
+- **Repeat calls:** a second or third call to a past subscriber beat a first call to a new person (odds 3.23), and half of the past subscribers who did not sign up got one call. This refines the Day 2 call cap: the limit should depend on history.
+- The published rule, test plan and model comparison still use the original rule without age.
+- Explored and left out: days since the last campaign, number of earlier contacts.

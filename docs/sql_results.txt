@@ -260,3 +260,38 @@
  channel      | telephone     |       539 |               73.3 |       138 |               19.9 |       110 |                5.7 |              54.5
 (5 rows)
 
+
+=== 11a. Among people never contacted before, which ages respond best? ===
+  age_group  | records_2008 | response_2008 | records_2009_10 | response_2009_10 
+-------------+--------------+---------------+-----------------+------------------
+ under 35    |         8827 |           5.4 |            3730 |             22.8
+ 35 to 59    |        17956 |           4.6 |            4303 |             17.7
+ 60 and over |          173 |           5.8 |             574 |             38.2
+(3 rows)
+
+=== 11b. Is another call to the same person worth it? (2009-2010) ===
+   history   | call_number | calls | subscriptions | yes_per_100_calls 
+-------------+-------------+-------+---------------+-------------------
+ success     | 1           |  1338 |           485 |              36.2
+ success     | 2           |   628 |           260 |              41.4
+ success     | 3           |   243 |            99 |              40.7
+ success     | 4+          |   203 |            47 |              23.2
+ nonexistent | 1           |  8607 |           964 |              11.2
+ nonexistent | 2           |  4502 |           462 |              10.3
+ nonexistent | 3           |  2294 |           218 |               9.5
+ nonexistent | 4+          |  3205 |           185 |               5.8
+ failure     | 1           |  3553 |           310 |               8.7
+ failure     | 2           |  1785 |           146 |               8.2
+ failure     | 3           |   816 |            65 |               8.0
+ failure     | 4+          |  1067 |            60 |               5.6
+(12 rows)
+
+=== 11c. How many calls did past subscribers get before the bank stopped? (2009-2010) ===
+ calls_made | did_not_subscribe | pct  
+------------+-------------------+------
+ 1          |               225 | 50.3
+ 2          |               125 | 28.0
+ 3          |                42 |  9.4
+ 4+         |                55 | 12.3
+(4 rows)
+

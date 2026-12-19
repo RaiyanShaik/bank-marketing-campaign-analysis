@@ -1,0 +1,13 @@
+score,metric,estimate,ci_low,ci_high
+rule_with_age,same_month_auc,0.611,0.5877,0.6329
+rule_with_age,capture_top_20,0.3059,0.2914,0.3167
+rule_with_age,capture_top_30,0.4316,0.4112,0.441
+rule_with_age,capture_top_50,0.6273,0.6102,0.6379
+simple_rule,same_month_auc,0.5957,0.5728,0.6161
+simple_rule,capture_top_20,0.2943,0.2828,0.3023
+simple_rule,capture_top_30,0.4125,0.3993,0.4203
+simple_rule,capture_top_50,0.6172,0.6053,0.6258
+rule_with_age minus simple_rule,same_month_auc,0.01534,0.006039,0.02626
+rule_with_age minus simple_rule,capture_top_20,0.01163,0.003479,0.01954
+rule_with_age minus simple_rule,capture_top_30,0.01904,0.00606,0.02696
+rule_with_age minus simple_rule,capture_top_50,0.01005,0.0006097,0.01662
