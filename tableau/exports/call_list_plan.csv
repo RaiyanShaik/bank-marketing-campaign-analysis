@@ -1,0 +1,10 @@
+list_called,approach,people_called,subscribers_reached,subscribers_missed,extra_vs_random,calls_per_subscription
+20%,Simple rule,2471,893,2141,286,5.607
+30%,Simple rule,3707,1252,1782,342,6.034
+50%,Simple rule,6178,1873,1161,356,6.802
+20%,Model,2471,813,2221,206,
+30%,Model,3707,1152,1882,242,
+50%,Model,6178,1796,1238,279,
+20%,Random order,2471,607,2427,0,8.55
+30%,Random order,3707,910,2124,0,8.55
+50%,Random order,6178,1517,1517,0,8.55

@@ -51,8 +51,13 @@ def response_segments(frame: pd.DataFrame) -> pd.DataFrame:
         part = base.groupby(["year", column]).agg(
             **COUNTS, expected_subscriptions=("expected", "sum")).reset_index()
         parts.append(part.rename(columns={column: "segment"}).assign(segment_type=segment_type))
-    return pd.concat(parts)[["segment_type", "segment", "year", *COUNTS,
-                             "expected_subscriptions"]]
+    table = pd.concat(parts, ignore_index=True)
+    # Each segment's share of its own year, so groups are not compared across better and worse years.
+    within = table.groupby(["segment_type", "year"])
+    table["record_share"] = table["records"] / within["records"].transform("sum")
+    table["subscription_share"] = table["subscriptions"] / within["subscriptions"].transform("sum")
+    return table[["segment_type", "segment", "year", *COUNTS, "expected_subscriptions",
+                  "record_share", "subscription_share"]]
 
 
 def repeat_calls(frame: pd.DataFrame) -> pd.DataFrame:
@@ -81,18 +86,42 @@ def targeting(steps: int) -> pd.DataFrame:
         "cumulative_contacts", "cumulative_subscribers", "recall", "precision"]]
 
 
+def call_list_plan(gains: pd.DataFrame) -> pd.DataFrame:
+    """What each calling order wins when only 20, 30 or 50% of every month's list is called."""
+    table = gains[gains["approach"].isin(["Simple rule", "Model", "Random order"])
+                  & gains["share_called"].round(2).isin([0.2, 0.3, 0.5])].copy()
+    everyone = round(gains["cumulative_subscribers"].max())
+    table["list_called"] = (table["share_called"] * 100).round().astype(int).astype(str) + "%"
+    table["people_called"] = table["cumulative_contacts"].round().astype(int)
+    table["subscribers_reached"] = table["cumulative_subscribers"].round().astype(int)
+    table["subscribers_missed"] = everyone - table["subscribers_reached"]
+    random = table[table["approach"] == "Random order"].set_index("list_called")
+    table["extra_vs_random"] = table["subscribers_reached"] - table["list_called"].map(
+        random["subscribers_reached"])
+    # Calls were counted for the rule and random order only, so the model's cell stays empty.
+    effort = pd.read_csv(ROOT / "docs/rule_effort.csv").assign(
+        approach=lambda d: d["order"].map({"simple_rule": "Simple rule", "random": "Random order"}),
+        list_called=lambda d: (d["share_of_people"] * 100).round().astype(int).astype(str) + "%")
+    table = table.merge(effort[["approach", "list_called", "calls_per_subscription"]],
+                        on=["approach", "list_called"], how="left")
+    return table[["list_called", "approach", "people_called", "subscribers_reached",
+                  "subscribers_missed", "extra_vs_random", "calls_per_subscription"]]
+
+
 def main() -> None:
     OUTPUT.mkdir(parents=True, exist_ok=True)
     frame = add_labels(load_contacts())
     odds = pd.read_csv(ROOT / "docs/calling_day_check.csv")[
         ["comparison", "month_odds_ratio", "day_ci_low", "day_ci_high", "still_clear"]]
+    gains = targeting(20)
     for name, table in {
         "campaign_monthly": campaign_monthly(frame),
         "response_segments": response_segments(frame),
         "repeat_calls": repeat_calls(frame),
         "same_month_odds": odds.assign(
             still_clear=odds["still_clear"].map({True: "Clear", False: "Not clear"})),
-        "targeting_gains": targeting(20),
+        "targeting_gains": gains,
+        "call_list_plan": call_list_plan(gains),
         "targeting_deciles": targeting(10),
         "calibration": pd.read_csv(ROOT / "docs/model/calibration.csv"),
     }.items():

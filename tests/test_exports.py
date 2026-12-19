@@ -53,3 +53,22 @@ def test_exports_hold_no_person_level_rows():
     for path in (ROOT / "tableau/exports").glob("*.csv"):
         table = pd.read_csv(path)
         assert len(table) < 300 and "contact_id" not in table
+
+
+def test_call_list_plan_adds_up():
+    plan, gains = export("call_list_plan"), export("targeting_gains")
+    assert len(plan) == 9
+    assert (plan["subscribers_reached"] + plan["subscribers_missed"]).unique().tolist() == [3_034]
+    found = gains.assign(share=gains["share_called"].round(2)).set_index(["approach", "share"])
+    for row in plan.itertuples():
+        saved = found.loc[(row.approach, int(row.list_called[:-1]) / 100)]
+        assert row.subscribers_reached == pytest.approx(saved["cumulative_subscribers"], abs=0.51)
+    rule = plan[(plan["approach"] == "Simple rule") & (plan["list_called"] == "30%")].iloc[0]
+    assert rule["extra_vs_random"] == 342
+    assert rule["calls_per_subscription"] == pytest.approx(6.03, abs=0.01)
+
+
+def test_segment_shares_add_to_one_each_year():
+    shares = export("response_segments").groupby(["segment_type", "year"])[
+        ["record_share", "subscription_share"]].sum()
+    assert shares.to_numpy() == pytest.approx(1, abs=1e-4)

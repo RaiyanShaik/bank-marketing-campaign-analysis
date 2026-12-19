@@ -27,7 +27,7 @@ def layout(unpacked):
 
 
 def test_extracts_hold_exactly_the_exported_rows(unpacked):
-    assert len(EXPORTS) == 7
+    assert len(EXPORTS) == 8
     with HyperProcess(Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU,
                       parameters={"log_dir": str(unpacked)}) as hyper:
         for path in EXPORTS:
@@ -63,7 +63,7 @@ def test_rates_are_calculated_from_totals(layout):
     assert all("SUM(" in f and "AVG(" not in f for f in formulas)
 
 
-def test_page_one_filters_belong_to_one_data_file(layout):
+def test_shared_filters_belong_to_one_data_file(layout):
     """A filter field with the same name in two files broke the Year filter once published."""
     used = {}
     for found in layout.findall("worksheets/worksheet/table/view/filter"):
@@ -72,5 +72,5 @@ def test_page_one_filters_belong_to_one_data_file(layout):
     shared = {f.get("column").split("].[")[1]
               for f in layout.findall("worksheets/worksheet/table/view/filter")
               if f.get("filter-group")}
-    assert len(shared) == 3
+    assert len(shared) == 5
     assert all(len(used[field]) == 1 for field in shared)
