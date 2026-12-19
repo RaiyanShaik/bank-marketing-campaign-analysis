@@ -67,4 +67,12 @@
 - **Two wording fixes:** the page 2 title now says most of the list is other people, which holds in every year. Page 3 now gives the 95% interval of the gain at 30% (about 300 to 365).
 - **Moving between pages:** Tableau Public's tabs listed all 22 charts, even those hidden in the workbook. Each page now has three buttons instead, and tabs are off.
 - Owner republished. The page buttons and every filter were clicked on the live site and matched the data. Screenshots replaced. 68 tests and 14 SQL checks pass.
-- Open: make the repo public; `v1.0` tag.
+
+### Evidence review (owner request)
+- Recomputed the headline numbers from the raw file with separate code; all matched. Then re-tested every finding and recommendation. Grades: `docs/EVIDENCE_REVIEW.md`.
+- **Withdrawn:** under-35s first (reversed in 2010); "the bank gave up early" (no reason for stopping is recorded); the ten-call limit as a saving (97% of those calls were in 2008).
+- **Corrected:** 2010 won about half of 2009's subscriptions, not "fewer than half", once both cover the same months. Over-60s: the advantage appeared only among retired people, which is a pattern, not a cause.
+- **Rule against model:** the parts supported by training records alone lose to the model at 20% and 30%. On 2010 alone, with all three parts already supported by 2008-2009 data, the rule wins: 44.6% against 37.7%.
+- **New limit:** every past subscriber was last contacted within 27 days (median 5), so the advice covers recent subscribers only.
+- 73 tests and 14 SQL checks pass. The corrected workbook is not yet published.
+- Open: owner republishes; new screenshots; make the repo public; `v1.0` tag.

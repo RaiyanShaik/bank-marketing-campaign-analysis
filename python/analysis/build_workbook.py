@@ -322,19 +322,19 @@ SHEETS = [
           tooltip=[("day_ci_low", "Avg"), ("day_ci_high", "Avg")],
           sort=(("comparison", "None"), ("month_odds_ratio", "Avg"), "DESC"), line_at=1,
           axis=[(("month_odds_ratio", "Avg"), "cols", "Odds ratio")], wide=(("comparison", "None"), 235)),
-    by_history("Share of people contacted", ("record_share", "Sum"), GRAY),
+    by_history("Share of contacts", ("record_share", "Sum"), GRAY),
     by_history("Share of subscriptions", ("subscription_share", "Sum"), BLUE),
     by_history("Calls needed per subscription", ("cps", "User"), BLUE),
     Sheet("Repeat calls", "repeat_calls", "Yes per 100 calls, by call number (2009–2010)",
           rows=[("per100", "User")], cols=[("call_number", "None")], mark="Line",
           color=("history", "None"), label=("per100", "User"), filters={"year": [2009, 2010]}),
-    plan_number("People called", "people_called"),
+    plan_number("Contacts called", "people_called"),
     plan_number("Subscribers reached", "subscribers_reached"),
     plan_number("Subscribers missed", "subscribers_missed"),
     plan_number("More than random order", "extra_vs_random"),
     plan_number("Calls per yes", "calls_per_subscription",
                 f"Calls per yes (random: {RANDOM_CALLS:.1f})"),
-    Sheet("Reached by each order", "call_list_plan", "Subscribers reached by calling the same number of people",
+    Sheet("Reached by each order", "call_list_plan", "Subscribers reached by calling the same number of contacts",
           rows=[("approach", "None")], cols=[("subscribers_reached", "Sum")],
           color=("approach", "None"), label=("subscribers_reached", "Sum"),
           filters={"list_called": ["30%"]}, axis=[(("subscribers_reached", "Sum"), "cols", "Subscribers reached")],
@@ -432,7 +432,7 @@ class Page:
 
 PAGES = [
     Page("Executive Overview",
-         "Response soared, but 2010 won fewer than half of 2009's subscriptions",
+         "Response soared, but 2010 won about half of 2009's subscriptions",
          "Response rate = subscriptions ÷ contact records; one record can cover several calls. 2008 "
          "starts in May and 2010 ends in November. There are no records for September 2008, January "
          "and February 2009, or January and February 2010.",
@@ -444,38 +444,38 @@ PAGES = [
           ("filter", "Calls by month", "history", "", 84, 25, 16, 18),
           ("filter", "Calls by month", "channel", "", 84, 41, 16, 14)]),
     Page("Response Drivers",
-         "Past subscribers respond best, but most of the list is other people",
-         "The bottom row compares groups within the chosen year, because response differed so much between "
-         "years. Odds ratios compare people contacted in the same month; above 1 means more likely to "
-         "subscribe. These are associations, not proof of cause.",
+         "Past subscribers respond best, but they are a minority of contacts",
+         "The bottom row compares groups within the chosen year. Odds ratios compare the same month; above 1 means "
+         "more likely to subscribe. Every past subscriber here was last contacted within 27 days, so this does "
+         "not cover older customers. These are associations, not proof of cause.",
          [("Same-month odds", 0, 7, 50, 50), ("Repeat calls", 50, 7, 37, 50),
-          ("Share of people contacted", 0, 57, 29, 35), ("Share of subscriptions", 29, 57, 29, 35),
+          ("Share of contacts", 0, 57, 29, 35), ("Share of subscriptions", 29, 57, 29, 35),
           ("Calls needed per subscription", 58, 57, 29, 35)],
          [("color", "Repeat calls", "history", "", 87, 7, 13, 18),
           ("color", "Same-month odds", "still_clear", "", 87, 25, 13, 14),
-          ("filter", "Share of people contacted", "segment_year", "radiolist", 87, 57, 13, 18)]),
+          ("filter", "Share of contacts", "segment_year", "radiolist", 87, 57, 13, 18)]),
     Page("Predictive Targeting",
          "Calling the best 30% of the list first reaches about 340 more subscribers than random order",
          "Numbers at the top are for the simple rule. Test period only: April 2009 to November 2010, 12,357 "
-         "people, 3,034 subscribers. At 30%, the gain over random order is 342, with a 95% interval of about "
+         "contacts, 3,034 subscribers. At 30%, the gain over random order is 342, with a 95% interval of about "
          "300 to 365. The rule was written after seeing all years, which favors it, so its "
          "true gain may be smaller. Call costs are not in the data, so profit is not shown.",
-         [("People called", 0, 7, 16, 14), ("Subscribers reached", 16, 7, 16, 14),
+         [("Contacts called", 0, 7, 16, 14), ("Subscribers reached", 16, 7, 16, 14),
           ("Subscribers missed", 32, 7, 16, 14), ("More than random order", 48, 7, 16, 14),
           ("Calls per yes", 64, 7, 20, 14),
           ("Reached by each order", 0, 21, 42, 33), ("Subscribers found", 42, 21, 42, 33),
           ("Lift by tenth", 38, 54, 28, 38), ("Forecast check", 66, 54, 18, 38)],
-         [("filter", "People called", "list_called", "radiolist", 84, 7, 16, 14),
+         [("filter", "Contacts called", "list_called", "radiolist", 84, 7, 16, 14),
           ("color", "Subscribers found", "approach", "", 84, 21, 16, 14),
           ("filter", "Lift by tenth", "approach", "radiolist", 84, 54, 16, 18)],
          ("What to do", [
-             "1. Call past subscribers first, then new people, then past refusals. Within each group, call "
+             "1. Call recent subscribers first, then new people, then past refusals. Within each group, call "
              "mobile numbers before landlines.",
-             "2. Test allowing past subscribers up to three calls instead of one. About 6 months.",
+             "2. Test allowing recent subscribers up to three calls instead of one. About 6 months.",
              "3. Test the calling order before a full rollout: call half of each month's list in this order and half in random "
              "order. That takes about 5 months at 2009 volumes, or 19 if the true gain is half as large.",
-             "4. Use the simple rule, not the model. The model ranked people no better, and it forecast 8.6% "
-             "response when the actual rate was 24.6%."], 0, 54, 38, 38)),
+             "4. Use the simple rule, not the model. In 2010, the fairest test, the first 30% held 44.6% of "
+             "subscribers with the rule and 37.7% with the model."], 0, 54, 38, 38)),
 ]
 
 

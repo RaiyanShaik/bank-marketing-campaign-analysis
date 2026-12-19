@@ -83,11 +83,11 @@ def test_page_text_matches_the_data(layout):
     low, high = ((rule[end] - 0.30) * 3_034 for end in ("ci_low", "ci_high"))
     assert low == pytest.approx(300, abs=5) and high == pytest.approx(365, abs=5)
     assert "about 300 to 365" in pages["Predictive Targeting"]
-    # "Most of the list is other people" must hold in every year.
+    # "They are a minority of contacts" must hold in every year.
     shares = pd.read_csv(ROOT / "tableau/exports/response_segments.csv")
     past = shares[shares["segment"] == "Past subscriber"]
     assert len(past) == 3 and (past["record_share"] < 0.5).all()
-    assert "most of the list is other people" in pages["Response Drivers"]
+    assert "they are a minority of contacts" in pages["Response Drivers"]
 
 
 def test_only_the_three_pages_show_as_tabs(layout):
