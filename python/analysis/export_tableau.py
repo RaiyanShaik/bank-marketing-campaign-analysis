@@ -9,7 +9,7 @@ import logging
 import numpy as np
 import pandas as pd
 
-from analysis.audience_insights import call_table, rule_with_age
+from analysis.audience_insights import call_table
 from analysis.significance import load_contacts
 from config import ROOT, get_engine
 from features.model_features import load_model_data, split_by_time
@@ -80,7 +80,7 @@ def targeting(steps: int) -> pd.DataFrame:
         gains_table(y, score, period, steps).assign(approach=name)
         for name, score in (
             ("Simple rule", rule_score(test)), ("Model", stored["score"].to_numpy()),
-            ("Random order", np.zeros(len(test))), ("Rule with age", rule_with_age(test)))]
+            ("Random order", np.zeros(len(test))))]
     return pd.concat(tables)[[
         "approach", "step", "share_called", "contacts", "subscribers", "response_rate", "lift",
         "cumulative_contacts", "cumulative_subscribers", "recall", "precision"]]

@@ -72,3 +72,10 @@ def test_segment_shares_add_to_one_each_year():
     shares = export("response_segments").groupby(["segment_type", "year"])[
         ["record_share", "subscription_share"]].sum()
     assert shares.to_numpy() == pytest.approx(1, abs=1e-4)
+
+
+def test_withdrawn_age_rule_is_not_offered():
+    """Under-35s first reversed in 2010 (docs/EVIDENCE_REVIEW.md), so no dashboard shows it."""
+    for name in ("targeting_gains", "targeting_deciles"):
+        table = pd.read_csv(ROOT / f"tableau/exports/{name}.csv")
+        assert set(table["approach"]) == {"Simple rule", "Model", "Random order"}

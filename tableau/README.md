@@ -78,7 +78,7 @@ Colors: past subscriber blue `#257de0`, new person orange `#f47230`, past refusa
 |---|---|
 | Five headline numbers | `call_list_plan.csv`, filtered to Simple rule. One sheet each: people called, subscribers reached, subscribers missed, more than random order, calls per yes |
 | Subscribers reached by each order | `call_list_plan.csv`: `approach` on Rows, `subscribers_reached` on Columns. One single-value `list_called` filter (20%, 30%, 50%) moves this chart and the five numbers |
-| Subscribers found | `targeting_gains.csv`: `share_called` on Columns and `recall` on Rows, both as **Dimension** and continuous. Lines colored by `approach`. Filter out Rule with age |
+| Subscribers found | `targeting_gains.csv`: `share_called` on Columns and `recall` on Rows, both as **Dimension** and continuous. Lines colored by `approach`. |
 | Lift by tenth of the list | `targeting_deciles.csv`: `step` on Columns, `lift` on Rows, bars. Single-value `approach` filter without "All". Reference line at 1 |
 | Forecast check | `calibration.csv`: `mean_predicted` on Columns, `actual_rate` on Rows, circles, 0 to 60% on both axes |
 | What to do | A text box with the recommended order, the two tests, and why not to use the model |

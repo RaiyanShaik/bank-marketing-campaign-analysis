@@ -75,7 +75,7 @@ CALCULATIONS = {
 }
 COLORS = {
     "history": {"Past subscriber": BLUE, "New person": ORANGE, "Past refusal": GREEN},
-    "approach": {"Simple rule": ORANGE, "Model": BLUE, "Random order": GRAY, "Rule with age": GREEN},
+    "approach": {"Simple rule": ORANGE, "Model": BLUE, "Random order": GRAY},
     "still_clear": {"Clear": BLUE, "Not clear": GRAY}}
 PREFIX = {"None": "none", "Sum": "sum", "Avg": "avg", "User": "usr", "Month-Trunc": "tmn"}
 
