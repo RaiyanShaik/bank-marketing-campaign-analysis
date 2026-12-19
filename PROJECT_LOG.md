@@ -77,5 +77,6 @@
 - **Exception to "refusals last":** the 142 who refused within the previous month did better than new people (odds ratio 1.87).
 - Removed the withdrawn "Rule with age" from the lift filter on page 3. Every other dashboard number is unchanged.
 - README and case study keep their earlier published wording, with only the inaccurate sentences corrected (owner decision).
+- Rounding fixed: the rule finds 41.3% at the top 30% (41.254%), not 41.2%, and misses 58.7%.
 - 76 tests and 14 SQL checks pass. The owner republished the corrected workbook. Its buttons and filters were checked live and matched the data; screenshots replaced.
 - Open: owner republishes without "Rule with age"; new page 3 screenshot; make the repo public; `v1.0` tag.

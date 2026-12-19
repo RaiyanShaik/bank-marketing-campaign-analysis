@@ -65,7 +65,7 @@ Share of all subscribers found when only part of each month's list is called:
 | Called | Random | Model | Simple rule | Model minus rule (95% interval, points) |
 |---|---|---|---|---|
 | Top 20% | 20.0% | 26.8% | 29.4% | −2.6 (−4.1 to −0.8) |
-| Top 30% | 30.0% | 38.0% | 41.2% | −3.3 (−5.0 to −0.8) |
+| Top 30% | 30.0% | 38.0% | 41.3% | −3.3 (−5.0 to −0.8) |
 | Top 50% | 50.0% | 59.2% | 61.7% | −2.5 (−5.1 to −0.8) |
 
 Same-month AUC is 0.583 for the model and 0.596 for the rule; that gap could be chance (−0.044 to 0.021). Intervals redraw whole calling days, because people called on one day are not independent.

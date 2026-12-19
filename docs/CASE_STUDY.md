@@ -6,7 +6,7 @@
 
 ## In short
 
-- **A simple calling rule did at least as well as a predictive model.** Calling the top 30% of each month's list in rule order finds 41.2% of subscribers. The model finds 38.0% and random order 30.0%. In 2010, the fairest test, the rule found 44.6% and the model 37.7%.
+- **A simple calling rule did at least as well as a predictive model.** Calling the top 30% of each month's list in rule order finds 41.3% of subscribers. The model finds 38.0% and random order 30.0%. In 2010, the fairest test, the rule found 44.6% and the model 37.7%.
 - **The response rate was the wrong headline.** It rose from 4.8% to 52.1%, yet 2010 brought about half of 2009's subscriptions.
 - **Recent subscribers may deserve more than one call.** Their second and third calls did better than their first.
 
@@ -59,7 +59,7 @@ The rule: **recent subscribers first, past refusals last, mobile before landline
 | Part of each month's list called | Random | Model | Rule | Missed by the rule |
 |---|---|---|---|---|
 | 20% | 20.0% | 26.8% | 29.4% | 70.6% |
-| 30% | 30.0% | 38.0% | 41.2% | 58.8% |
+| 30% | 30.0% | 38.0% | 41.3% | 58.7% |
 | 50% | 50.0% | 59.2% | 61.7% | 38.3% |
 
 ![Subscribers found](figures/gains.png)
@@ -98,6 +98,8 @@ In 2009 and 2010, a second or third call to a recent subscriber brought 41.2 sub
 
 - These are associations. Nobody was randomly assigned a channel, an order or a number of calls.
 - The rule was written after seeing all years, so the comparison with the model leans its way, except in 2010. It added almost nothing in 2008, when few people had a history.
+- "Refusals last" has an exception: 142 people contacted within the past month had refused, yet did better than new people. The group is small.
+- Half of the recent subscribers had been contacted within five days, so a second yes may be part of the same sale.
 - Everyone in the file was called, so it cannot show who would have subscribed anyway.
 - There are no call costs or deposit values, so profit cannot be measured.
 - It is one bank during a financial crisis. Years and calling days are inferred.

@@ -6,7 +6,7 @@ An analysis of 41,188 phone campaign records from [a Portuguese bank](https://ar
 
 ## Key findings
 
-1. **A simple rule did at least as well as a predictive model.** Call recent subscribers first, past refusals last, and mobile before landline. Calling the top 30% of each month's list this way finds 41.2% of subscribers, against 38.0% for the model and 30.0% for random order. In 2010, the fairest test, it found 44.6% against the model's 37.7%.
+1. **A simple rule did at least as well as a predictive model.** Call recent subscribers first, past refusals last, and mobile before landline. Calling the top 30% of each month's list this way finds 41.3% of subscribers, against 38.0% for the model and 30.0% for random order. In 2010, the fairest test, it found 44.6% against the model's 37.7%.
 2. **The response rate alone misleads.** It rose from 4.8% to 52.1%, but 2010 won about half of 2009's subscriptions, on far fewer calls.
 3. **Past refusals are not warm leads.** They respond better than new people overall (14.2% against 8.8%), but worse within the same month (odds ratio 0.67, 95% interval 0.60–0.75).
 4. **Recent subscribers may deserve more calls.** Their second and third calls brought 41.2 subscriptions per 100, against 36.2 for their first. The bank may have called back the keenest, so test it first.

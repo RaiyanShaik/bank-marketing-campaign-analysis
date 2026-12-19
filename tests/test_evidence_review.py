@@ -4,6 +4,9 @@ import pandas as pd
 import pytest
 
 from config import ROOT, get_engine
+from features.model_features import load_model_data, split_by_time
+from modeling.evaluation import capture
+from modeling.train import rule_score
 
 SAVED = ROOT / "docs/evidence"
 
@@ -70,3 +73,10 @@ def test_numbers_by_group_and_year_in_the_case_study(contacts):
     made = lambda first, last: new["campaign"].clip(upper=last).sub(first - 1).clip(lower=0).sum()
     assert round(100 * won.between(2, 3).sum() / made(2, 3), 1) == 10.0
     assert round(100 * (won > 3).sum() / made(4, 999), 1) == 5.8
+
+
+def test_documents_round_the_headline_share_from_the_exact_value():
+    _, test = split_by_time(load_model_data())
+    share = capture(test["subscribed"].to_numpy(), rule_score(test), test["period"].to_numpy(), 0.3)
+    for name in ("README.md", "docs/CASE_STUDY.md", "docs/EVIDENCE_REVIEW.md", "docs/model_card.md"):
+        assert f"{100 * share:.1f}%" in (ROOT / name).read_text()
