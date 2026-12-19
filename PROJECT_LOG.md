@@ -76,5 +76,5 @@
 - **New limit:** every past subscriber was last contacted within 27 days (median 5), so the advice covers recent subscribers only.
 - **Exception to "refusals last":** the 142 who refused within the previous month did better than new people (odds ratio 1.87).
 - README and case study now lead with four firm findings and the action, then a "What I got wrong" section (owner decision).
-- 74 tests and 14 SQL checks pass. The corrected workbook is not yet published.
-- Open: owner republishes; new screenshots; make the repo public; `v1.0` tag.
+- 74 tests and 14 SQL checks pass. The owner republished the corrected workbook. Its buttons and filters were checked live and matched the data; screenshots replaced.
+- Open: page 3 still offers "Rule with age" in the lift filter, an idea since withdrawn; make the repo public; `v1.0` tag.
