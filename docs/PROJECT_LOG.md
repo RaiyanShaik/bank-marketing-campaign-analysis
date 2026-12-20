@@ -93,4 +93,4 @@
 - **New, when to stop:** the last 40% of the list took 12.3 calls per subscription, against 7.0 for the first 60%. The jump is in both 2009 and 2010, but the level changes each year. Found after seeing the data, so graded "pattern only".
 - Looked at and left out: a heat map of how the inputs relate. It does not include who said yes. The economic figures change far more between months than within them, so they say when, not who.
 - Code: `python/analysis/story.py`, run by `make analyze`. Tests: `tests/test_story.py`.
-- Open: the charts were drawn from the raw file because the database was off. Run `make analyze` and all tests with the database before merging.
+- First drawn from the raw file, then again through the database with `make analyze`: every result and chart was identical. 100 tests and 14 SQL checks pass.
