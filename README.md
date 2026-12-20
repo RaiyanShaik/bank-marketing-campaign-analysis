@@ -44,7 +44,9 @@ Within the same month, recent subscribers had 3.9 times the odds of saying yes t
 
 ![Share of subscribers found](docs/figures/gains.png)
 
-The rule is recent subscribers first, past refusals last, and mobile before landline. The first 30% of each month's list holds 41.3% of subscribers in rule order, 38.0% in the model's order and 30.0% in random order. In 2010, with both using data up to 2009, they were nearly level: 44.6% for the rule and 43.5% for the model.
+The rule is recent subscribers first, past refusals last, and mobile before landline. Calling the first 30% of each month's list finds **41.3%** of subscribers with the rule, 38.0% with the model and 30.0% in random order.
+
+In the fairest test, on 2010, the two were nearly level (44.6% and 43.5%), so I chose the simpler one.
 
 ### 5. After about 60% of the list, each yes takes far more calls.
 
@@ -95,15 +97,12 @@ The last 40% of the list took 41% of the calls and brought 28% of the subscriber
 
 ## How it works
 
-```mermaid
-flowchart LR
-    CSV["Source file<br/>41,188 records"] --> DB["PostgreSQL<br/>load, clean, check"]
-    DB --> SQL["SQL<br/>12 business questions"]
-    DB --> PY["Python<br/>statistics and model"]
-    SQL --> OUT["Case study"]
-    PY --> OUT
-    PY --> TAB["Tableau dashboards"]
-```
+1. **PostgreSQL** loads the source file (41,188 records), cleans it and checks it.
+2. **SQL** answers 12 business questions.
+3. **Python** runs the statistics, tests the model and draws the charts.
+4. **The case study and Tableau dashboards** present the results.
+
+What keeps the results honest:
 
 - **No leakage:** what is known only after a call, such as its length, sits in a separate table and never reaches the model.
 - **Tested on later data:** models learn from the first 70% of records and are judged on the last 30%.

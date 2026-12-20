@@ -91,6 +91,7 @@
 - README findings are now five short sections, each with a chart that states its point, then what to do, what it's worth and what can't be proven. The Predictive Targeting screenshot replaces Response Drivers.
 - **New, who says yes most:** over-65s (47.2%) and students (31.4%) lead, but were only about 12% above everyone called in the same months. Not a reason to call first.
 - **New, when to stop:** the last 40% of the list took 12.3 calls per subscription, against 7.0 for the first 60%. The jump is in both 2009 and 2010, but the level changes each year. Found after seeing the data, so graded "pattern only".
+- After publishing, GitHub's zoom buttons were found to cover parts of both README diagrams, so both are now text. Section 4 was shortened.
 - Looked at and left out: a heat map of how the inputs relate. It does not include who said yes. The economic figures change far more between months than within them, so they say when, not who.
 - Code: `python/analysis/story.py`, run by `make analyze`. Tests: `tests/test_story.py`.
 - First drawn from the raw file, then again through the database with `make analyze`: every result and chart was identical. 100 tests and 14 SQL checks pass.
