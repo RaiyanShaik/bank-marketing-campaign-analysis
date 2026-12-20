@@ -54,10 +54,7 @@ The last 40% of the list took 41% of the calls and brought 28% of the subscriber
 
 ## What to do
 
-```mermaid
-flowchart LR
-    A["<b>1. Recent subscribers</b>"] --> B["<b>2. New people</b>"] --> C["<b>3. Past refusals</b>"]
-```
+**1. Recent subscribers → 2. New people → 3. Past refusals**
 
 - **Call in this order,** with mobile numbers before landlines in each group.
 - **Stop when a subscriber costs more than a deposit is worth.** Check the bottom 40% of the list first.
