@@ -11,6 +11,7 @@
 | [`campaign_efficiency.py`](analysis/campaign_efficiency.py) | Do the findings hold when calls on the same day are grouped, and how would the rule be tested? | [calling days](../docs/results/calling_day_check.csv), [test plan](../docs/results/rule_test_plan.csv) |
 | [`audience_insights.py`](analysis/audience_insights.py) | Does age help, and are repeat calls worth it? | [repeat calls](../docs/results/repeat_calls.csv), [effort saved](../docs/results/rule_effort.csv) |
 | [`evidence_review.py`](analysis/evidence_review.py) | Do the conclusions survive a second, harder look? | [evidence](../docs/evidence) |
+| [`story.py`](analysis/story.py) | Who says yes most, when should the bank stop calling, and the story charts | [groups](../docs/results/group_ranking.csv), [list](../docs/results/list_slices.csv), [years](../docs/results/history_by_year.csv) |
 | [`export_tableau.py`](analysis/export_tableau.py) | Writes the small files behind the dashboards | [exports](../tableau/exports) |
 | [`build_workbook.py`](analysis/build_workbook.py) | Builds the Tableau workbook from those files | [workbook](../tableau/bank_marketing.twbx) |
 

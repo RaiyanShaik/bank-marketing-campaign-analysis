@@ -31,6 +31,7 @@ analyze:
 	$(PYTHON) python/analysis/eda.py
 	$(PYTHON) python/analysis/campaign_efficiency.py
 	$(PYTHON) python/analysis/audience_insights.py
+	$(PYTHON) python/analysis/story.py
 
 # Chooses, tests and saves the models, writes analytics.model_scores, then draws the figures
 # and re-tests the conclusions.
