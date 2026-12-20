@@ -29,6 +29,9 @@
 | [`weekday_check.csv`](results/weekday_check.csv) | Does the day of the week matter? |
 | [`daily_volume.csv`](results/daily_volume.csv) | Do busier calling days get lower response? |
 | [`repeat_calls.csv`](results/repeat_calls.csv) | Are second and third calls worth making? |
+| [`history_by_year.csv`](results/history_by_year.csv) | How did results change by year and history with the bank? |
+| [`group_ranking.csv`](results/group_ranking.csv) | Which ages and jobs say yes most, and how much of it is timing? |
+| [`list_slices.csv`](results/list_slices.csv) | Where on the list does a yes start to take far more calls? |
 | [`rule_effort.csv`](results/rule_effort.csv) | Does the calling rule save calls? |
 | [`rule_test_plan.csv`](results/rule_test_plan.csv) | How long would it take to test the rule? |
 | [`idea_test_plans.csv`](results/idea_test_plans.csv) | How long would it take to test the follow-up ideas? |

@@ -18,42 +18,71 @@
 | **Past refusals** | Contacted in an earlier campaign that did not succeed |
 | **New people** | Never contacted in an earlier campaign |
 | **The model** | A statistical model that ranks people by how likely they are to say yes |
-| **Odds ratio** | 1 means no difference between two groups. 0.67 means about a third lower odds of a yes |
+| **Odds** | The chance of a yes compared with the chance of a no. Twice the odds does not mean twice as many people said yes |
 
-## Key findings
+## The story in five charts
 
-1. **A simple rule did at least as well as a predictive model.** Call recent subscribers first, past refusals last, and mobile before landline. Calling the top 30% of each month's list this way finds 41.3% of subscribers, against 38.0% for the model and 30.0% for random order. In 2010, with both using data up to 2009, the two were nearly level: 44.6% for the rule and 43.5% for the model.
-2. **The response rate alone misleads.** It rose from 4.8% to 52.1%, but 2010 won about half of 2009's subscriptions, on far fewer calls.
-3. **Past refusals are not warm leads.** They respond better than new people overall (14.2% against 8.8%), but worse within the same month (odds ratio 0.67, 95% interval 0.60–0.75).
-4. **Recent subscribers may deserve more calls.** Their second and third calls brought 41.2 subscriptions per 100, against 36.2 for their first. The bank may have called back the keenest, so test it first.
+### 1. 2010 looked like the best year. It wasn't.
 
-## The calling order
+![Response rate and subscriptions by year](docs/figures/story_years.png)
+
+The share of people saying yes rose from 4.8% to 52.1%. But the bank made far fewer calls in 2010 and won about half of 2009's subscriptions. **A response rate needs the number of subscriptions beside it.**
+
+### 2. Over-65s and students seem the best people to call. Mostly, it's timing.
+
+![Response by age and job, compared with everyone called in the same months](docs/figures/story_groups.png)
+
+47% of over-65s said yes, against 9% of people aged 35 to 54. But over-65s were mostly called in months when 42% of everyone said yes. Allowing for that, they were only about 12% above average. **Age and job are weak reasons to call someone first.**
+
+### 3. History with the bank matters far more.
+
+![Response by history with the bank in 2010](docs/figures/story_history.png)
+
+Within the same month, recent subscribers had 3.9 times the odds of saying yes that new people had. Past refusals had about a third lower odds than new people, so **they are not warm leads.**
+
+### 4. A simple rule did at least as well as a predictive model.
+
+![Share of subscribers found](docs/figures/gains.png)
+
+The rule is recent subscribers first, past refusals last, and mobile before landline. The first 30% of each month's list holds 41.3% of subscribers in rule order, 38.0% in the model's order and 30.0% in random order. In 2010, with both using data up to 2009, they were nearly level: 44.6% for the rule and 43.5% for the model.
+
+### 5. After about 60% of the list, each yes takes far more calls.
+
+![Calls needed per subscriber in each tenth of the list](docs/figures/story_slices.png)
+
+The last 40% of the list took 41% of the calls and brought 28% of the subscribers. The jump appears in both 2009 and 2010. The right place to stop depends on what a call costs and what a deposit is worth.
+
+## What to do
 
 ```mermaid
 flowchart LR
-    A["<b>1. Recent subscribers</b><br/>77% said yes in 2010"] --> B["<b>2. New people</b><br/>45% said yes in 2010"] --> C["<b>3. Past refusals</b><br/>35% said yes in 2010"]
+    A["<b>1. Recent subscribers</b>"] --> B["<b>2. New people</b>"] --> C["<b>3. Past refusals</b>"]
 ```
 
-Within each group, call mobile numbers before landlines.
+- **Call in this order,** with mobile numbers before landlines in each group.
+- **Stop when a subscriber costs more than a deposit is worth.** Check the bottom 40% of the list first.
+- **Test up to three calls to recent subscribers.** Their second and third calls brought 41.2 subscriptions per 100, against 36.2 for their first. The bank may have called back the keenest.
+
+**What it's worth:** calling the first 30% of each list in this order reached about 340 more subscribers than random order would, over the 18 test months. The data has no costs or deposit values, so I can't put a profit on it.
+
+**What I can't prove:** that the order *causes* more subscriptions. These are patterns in past calls, and I wrote the rule after seeing all the years. The [case study](docs/CASE_STUDY.md#recommendations) has the experiment that would settle it.
 
 ## Dashboards
 
 **[Open the interactive dashboards on Tableau Public](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ExecutiveOverview)**
 
-[![Response Drivers dashboard](tableau/screenshots/2_drivers.png)](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ExecutiveOverview)
-
-![Share of subscribers found](docs/figures/gains.png)
-
-The [case study](docs/CASE_STUDY.md) has the recommendations. Each comes with the experiment needed to prove it, because these findings are associations, not proof of cause.
+[![Predictive Targeting dashboard](tableau/screenshots/3_targeting.png)](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/PredictiveTargeting)
 
 ## Check the proof
 
-| Finding | Where to check it |
+| Chart | Where to check it |
 |---|---|
-| 1. The rule and the model | [Full test](docs/evidence/rule_by_evidence.csv) · [2010 test](docs/evidence/fair_comparison.csv) · [Code](python/analysis/evidence_review.py) · [Dashboard](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/PredictiveTargeting) |
-| 2. The response rate | [SQL](sql/analysis/10_calls_per_subscription.sql) · [Dashboard](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ExecutiveOverview) |
-| 3. Past refusals | [SQL](sql/analysis/04_previous_outcome.sql) · [Result](docs/results/same_month_comparisons.csv) · [Dashboard](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ResponseDrivers) |
-| 4. More calls to recent subscribers | [SQL](sql/analysis/11_audience_and_repeat_calls.sql) · [Result](docs/results/repeat_calls.csv) · [Dashboard](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ResponseDrivers) |
+| 1. Response and results | [SQL](sql/analysis/10_calls_per_subscription.sql) · [Result](docs/results/history_by_year.csv) · [Dashboard](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ExecutiveOverview) |
+| 2. Age and job | [Result](docs/results/group_ranking.csv) · [Same-month test](docs/results/same_month_comparisons.csv) · [Code](python/analysis/story.py) |
+| 3. History | [SQL](sql/analysis/04_previous_outcome.sql) · [Same-month test](docs/results/same_month_comparisons.csv) · [Dashboard](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ResponseDrivers) |
+| 4. The rule and the model | [Full test](docs/evidence/rule_by_evidence.csv) · [2010 test](docs/evidence/fair_comparison.csv) · [Code](python/analysis/evidence_review.py) · [Dashboard](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/PredictiveTargeting) |
+| 5. When to stop | [Result](docs/results/list_slices.csv) · [Code](python/analysis/story.py) · [Dashboard](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/PredictiveTargeting) |
+| Calls to recent subscribers | [SQL](sql/analysis/11_audience_and_repeat_calls.sql) · [Result](docs/results/repeat_calls.csv) |
 
 ## Find what you need
 

@@ -86,3 +86,11 @@
 - Navigation (owner request): the README has a "Find what you need" table, proof links under every finding and two diagrams; `sql/`, `python/` and `docs/` have guides; loose result files moved to `docs/results/`; the empty `notebooks/` folder was removed. A full rerun gave identical results. 93 tests pass, including one that follows every local link.
 - README rebuilt so the story comes first and the evidence second; this log moved into `docs/` (owner decision).
 - Open: make the repo public; `v1.0` tag.
+
+## 2026-12-20: The story in charts (owner request)
+- README findings are now five short sections, each with a chart that states its point, then what to do, what it's worth and what can't be proven. The Predictive Targeting screenshot replaces Response Drivers.
+- **New, who says yes most:** over-65s (47.2%) and students (31.4%) lead, but were only about 12% above everyone called in the same months. Not a reason to call first.
+- **New, when to stop:** the last 40% of the list took 12.3 calls per subscription, against 7.0 for the first 60%. The jump is in both 2009 and 2010, but the level changes each year. Found after seeing the data, so graded "pattern only".
+- Looked at and left out: a heat map of how the inputs relate. It does not include who said yes. The economic figures change far more between months than within them, so they say when, not who.
+- Code: `python/analysis/story.py`, run by `make analyze`. Tests: `tests/test_story.py`.
+- Open: the charts were drawn from the raw file because the database was off. Run `make analyze` and all tests with the database before merging.
