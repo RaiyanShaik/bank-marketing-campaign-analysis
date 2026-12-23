@@ -70,7 +70,9 @@ Share of all subscribers found when only part of each month's list is called:
 
 Same-month AUC is 0.583 for the model and 0.596 for the rule; that gap could be chance (−0.044 to 0.021). Intervals redraw whole calling days, because people called on one day are not independent.
 
-![Gains](figures/gains.png)
+![Subscribers found](figures/gains.png)
+
+*In this chart, "suggested order" is the simple rule. The dashboard and case study use that name.*
 
 **The rule needs contact history.** In 2008, when nearly everyone was new, it found 5.0% response against 4.8% for random order. Its value comes from 2009 and 2010.
 

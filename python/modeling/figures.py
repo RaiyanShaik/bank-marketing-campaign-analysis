@@ -1,4 +1,4 @@
-"""Draw the three model figures from the CSV files saved by train.py."""
+"""Draw the three model figures from the CSV files saved by train.py, and set the look of the README charts."""
 
 import matplotlib
 
@@ -22,26 +22,34 @@ plt.rcParams.update({
     "svg.hashsalt": "bank"})
 
 
+# The README charts share the Tableau dashboard's colours and font: orange for what the title is
+# about, black for the comparison and grey for the rest.
+ACCENT, BLACK, SOFT, GREY = "#c2410c", "#1c1c1c", "#5c5c5c", "#b9b9b9"
+DASHBOARD = {"font.family": "sans-serif", "font.sans-serif": ["Arial", "Liberation Sans", "DejaVu Sans"],
+             "text.color": BLACK, "axes.labelcolor": SOFT, "xtick.color": SOFT, "ytick.color": SOFT}
+
+
 def finish(figure: plt.Figure, name: str) -> None:
     figure.tight_layout()
     figure.savefig(OUTPUT / f"{name}.png", dpi=160, metadata={"Software": None})
     plt.close(figure)
 
 
+@plt.rc_context(DASHBOARD)
 def gains() -> None:
     table = pd.read_csv(SOURCE / "tradeoff.csv")
     figure, axis = plt.subplots(figsize=(7, 4.6))
     for name, color, label in (
-        ("simple_rule", RULE, "Simple rule"), ("logistic_customer", MODEL, "Model")):
+        ("simple_rule", ACCENT, "Suggested order"), ("logistic_customer", BLACK, "Predictive model")):
         rows = table[table["score"] == name]
         axis.plot([0, *rows["share_called"]], [0, *rows["recall"]], color=color, label=label)
-    axis.plot([0, 1], [0, 1], color=MUTED, linestyle="--", linewidth=1.2, label="Random order")
+    axis.plot([0, 1], [0, 1], color=SOFT, linestyle="--", linewidth=1.2, label="Random order")
     axis.set(xlabel="Share of each month's list called", ylabel="Share of subscribers found",
              xlim=(0, 1), ylim=(0, 1))
     axis.xaxis.set_major_formatter(PercentFormatter(1))
     axis.yaxis.set_major_formatter(PercentFormatter(1))
-    axis.set_title("The simple rule finds slightly more subscribers than the model",
-                   loc="left", fontsize=12)
+    axis.set_title("The suggested order finds slightly more subscribers than the model",
+                   loc="left", fontsize=12, fontweight="bold")
     axis.legend(loc="lower right")
     finish(figure, "gains")
 
