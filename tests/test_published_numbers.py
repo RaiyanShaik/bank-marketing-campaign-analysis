@@ -99,7 +99,8 @@ def test_totals():
     calls, won = total(ROWS, "calls"), total(ROWS)
     assert f"{calls:,} calls and won {won:,} subscriptions" in README
     assert f"{len(ROWS):,} records took {calls:,} calls and won {won:,} subscriptions" in CASE
-    assert f"| All | {calls:,} | {won:,} | {percent(ROWS):.1f}% | {per_yes(ROWS):.1f} |" in GUIDE
+    assert (f"| All | {len(ROWS):,} | {won:,} | {percent(ROWS):.1f}% | {calls:,} "
+            f"| {per_yes(ROWS):.1f} |") in GUIDE
 
 
 @pytest.mark.parametrize("year, label", [
@@ -108,7 +109,9 @@ def test_years(year, label):
     rows = in_year(ROWS, year)
     line = (f"| {total(rows, 'calls'):,} | {total(rows):,} | {percent(rows):.1f}% "
             f"| {per_yes(rows):.1f} |")
-    assert f"| {label} {line}" in CASE and f"| {year} {line}" in GUIDE
+    assert f"| {label} {line}" in CASE
+    assert (f"| {year} | {len(rows):,} | {total(rows):,} | {percent(rows):.1f}% "
+            f"| {total(rows, 'calls'):,} | {per_yes(rows):.1f} |") in GUIDE
 
 
 def test_recent_subscribers_is_the_right_name():
@@ -130,8 +133,13 @@ def test_history_with_the_bank():
     assert f"had {recent:.1f} times the odds" in README and f"had {recent:.1f} times" in CASE
     assert f"had {refusal:.2f} times the odds" in CASE
     assert f"twice the odds of landline ({mobile:.2f})" in CASE
-    assert (f"recent subscribers {recent:.2f}, mobile {mobile:.2f}, "
-            f"past refusals {refusal:.2f}") in GUIDE
+    assert (f"said yes recently against new people {recent:.2f}, mobile against landline {mobile:.2f}, "
+            f"said no before against new people {refusal:.2f}") in GUIDE
+    for name, label in (("success", "Said yes recently"), ("nonexistent", "New people"),
+                        ("failure", "Said no before")):
+        rows = in_year(GROUP[name], 2010)
+        assert (f"| {label} | {len(rows):,} | {total(rows):,} | {percent(rows):.0f}% "
+                f"| {per_yes(rows):.1f} |") in GUIDE
     rates = [percent(in_year(GROUP[name], 2010)) for name in ("success", "nonexistent")]
     assert "In 2010, {:.0f}% of them said yes, against {:.0f}% of new people".format(*rates) in CASE
     assert (f"({percent(GROUP['failure']):.1f}% against "
@@ -167,8 +175,9 @@ def test_the_calling_rule(share):
     chance = share * total(TEST)
     found = 100 * won / total(TEST)
     assert f"| {found:.1f}% | {100 - found:.1f}% |" in CASE  # found, missed
-    assert (f"| {share:.0%} | {share * len(TEST):,.0f} | {won:,.0f} | {total(TEST) - won:,.0f} "
-            f"| {round(won) - round(chance)} | {calls / won:.1f} |") in GUIDE
+    (row,) = [line for line in GUIDE.splitlines() if line.startswith(f"| {share:.0%} |")]
+    cells = [cell.strip() for cell in row.strip("|").split("|")]  # share, rule, model, random, calls
+    assert [cells[1], cells[3], cells[4]] == [f"{won:,.0f}", f"{chance:,.0f}", f"{calls / won:.1f}"]
     assert abs((won - chance) - (round(won) - round(chance))) < 1  # both sides are rounded
 
 

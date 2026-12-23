@@ -13,8 +13,8 @@
 | [`evidence_review.py`](analysis/evidence_review.py) | Do the conclusions survive a second, harder look? | [evidence](../docs/evidence) |
 | [`story.py`](analysis/story.py) | Who says yes most, when should the bank stop calling, and the story charts | [groups](../docs/results/group_ranking.csv), [list](../docs/results/list_slices.csv), [years](../docs/results/history_by_year.csv) |
 | [`export_tableau.py`](analysis/export_tableau.py) | Writes the small files behind the dashboards | [exports](../tableau/exports) |
-| [`build_workbook.py`](analysis/build_workbook.py) | Builds the Tableau workbook from those files | [workbook](../tableau/bank_marketing.twbx) |
-| [`build_story_workbook.py`](analysis/build_story_workbook.py) | Builds the redesigned workbook, with light and dark pages | [workbook](../tableau/bank_marketing_story.twbx) |
+| [`build_workbook.py`](analysis/build_workbook.py) | Builds the Tableau workbook from the saved results, in light and dark | [workbook](../tableau/bank_marketing_story.twbx) |
+| [`tableau_parts.py`](analysis/tableau_parts.py) | The building blocks it uses: data, charts and extracts | |
 
 ## Model
 

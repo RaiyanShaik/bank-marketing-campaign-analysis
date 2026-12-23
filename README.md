@@ -6,7 +6,7 @@
 
 **The answer:** Call people who said yes to a recent campaign first, people who said no before last, and mobile numbers before landlines. Calling just the first 30% of each month's list this way finds 41% of subscribers, instead of 30% in random order.
 
-**[See the interactive dashboards](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ExecutiveOverview)** · **[Read the case study](docs/CASE_STUDY.md)**
+**[See the interactive dashboards](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/Results)** · **[Read the case study](docs/CASE_STUDY.md)**
 
 *A portfolio project by Raiyan Shaik, using [public data](https://archive.ics.uci.edu/dataset/222/bank+marketing), PostgreSQL, Python and Tableau. The bank was not a client.*
 
@@ -68,26 +68,26 @@ The last 40% of the list took 41% of the calls and brought 28% of the subscriber
 
 ## Dashboards
 
-**[Open the interactive dashboards on Tableau Public](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ExecutiveOverview)**
+**[Open the interactive dashboards on Tableau Public](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/Results)**
 
-[![Predictive Targeting dashboard](tableau/screenshots/3_targeting.png)](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/PredictiveTargeting)
+[![Calling order dashboard: calling the best 30% of people first finds 41% of all subscribers](tableau/screenshots/3_calling_order.png)](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/Callingorder)
 
 ## Check the proof
 
 | Chart | Where to check it |
 |---|---|
-| 1. Response and results | [SQL](sql/analysis/10_calls_per_subscription.sql) · [Result](docs/results/history_by_year.csv) · [Dashboard](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ExecutiveOverview) |
+| 1. Response and results | [SQL](sql/analysis/10_calls_per_subscription.sql) · [Result](docs/results/history_by_year.csv) · [Dashboard](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/Results) |
 | 2. Age and job | [Result](docs/results/group_ranking.csv) · [Same-month test](docs/results/same_month_comparisons.csv) · [Code](python/analysis/story.py) |
-| 3. History | [SQL](sql/analysis/04_previous_outcome.sql) · [Same-month test](docs/results/same_month_comparisons.csv) · [Dashboard](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ResponseDrivers) |
-| 4. The rule and the model | [Full test](docs/evidence/rule_by_evidence.csv) · [2010 test](docs/evidence/fair_comparison.csv) · [Code](python/analysis/evidence_review.py) · [Dashboard](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/PredictiveTargeting) |
-| 5. When to stop | [Result](docs/results/list_slices.csv) · [Code](python/analysis/story.py) · [Dashboard](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/PredictiveTargeting) |
+| 3. History | [SQL](sql/analysis/04_previous_outcome.sql) · [Same-month test](docs/results/same_month_comparisons.csv) · [Dashboard](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/Whotocall) |
+| 4. The rule and the model | [Full test](docs/evidence/rule_by_evidence.csv) · [2010 test](docs/evidence/fair_comparison.csv) · [Code](python/analysis/evidence_review.py) · [Dashboard](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/Callingorder) |
+| 5. When to stop | [Result](docs/results/list_slices.csv) · [Code](python/analysis/story.py) · [Dashboard](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/Callingorder) |
 | Calls to recent subscribers | [SQL](sql/analysis/11_audience_and_repeat_calls.sql) · [Result](docs/results/repeat_calls.csv) |
 
 ## Find what you need
 
 | I want to... | Go to |
 |---|---|
-| Explore the dashboards | [Tableau Public](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ExecutiveOverview) (three pages, linked by buttons) |
+| Explore the dashboards | [Tableau Public](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/Results) (three pages, with a dark mode) |
 | Read the full story | [Case study](docs/CASE_STUDY.md) |
 | Check how solid a claim is | [Evidence review](docs/EVIDENCE_REVIEW.md), including what I withdrew |
 | Look at the SQL | [SQL guide](sql/README.md): one business question per file |
