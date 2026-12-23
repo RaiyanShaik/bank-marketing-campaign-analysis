@@ -166,7 +166,7 @@ class Sheet:
                  paint=BLUE, big=False, ranges=None, template=None, axis=None,
                  wide=None, markers=False):
         self.__dict__.update({k: v for k, v in locals().items() if k != "self"})
-        self.data = SOURCES[source]
+        self.data = SOURCES[source] if isinstance(source, str) else source
         self.filters = filters or {}
 
     def ref(self, field) -> str:
@@ -504,14 +504,14 @@ def workbook() -> str:
         f"{''.join(sheet_window(s) for s in SHEETS)}</windows></workbook>")
 
 
-def write_extracts(folder: Path) -> None:
+def write_extracts(folder: Path, sources: dict[str, Source]) -> None:
     """Convert each CSV to a Tableau extract."""
     types = {"integer": SqlType.big_int(), "real": SqlType.double(),
              "string": SqlType.text(), "date": SqlType.date()}
     table = TableName("Extract", "Extract")
     with HyperProcess(Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU,
                       parameters={"log_dir": str(folder)}) as hyper:
-        for name, source in SOURCES.items():
+        for name, source in sources.items():
             frame = source.frame.copy()
             if "period" in frame:
                 frame["period"] = pd.to_datetime(frame["period"]).dt.date
@@ -530,7 +530,7 @@ def write_extracts(folder: Path) -> None:
 def main() -> None:
     with tempfile.TemporaryDirectory() as folder, zipfile.ZipFile(OUTPUT, "w", zipfile.ZIP_DEFLATED) as package:
         package.writestr("bank_marketing.twb", workbook())
-        write_extracts(Path(folder))
+        write_extracts(Path(folder), SOURCES)
         for name in SOURCES:
             package.write(Path(folder) / f"{name}.hyper", f"Data/exports/{name}.hyper")
     log.info("saved %s (%d charts, %d pages)", OUTPUT.relative_to(ROOT), len(SHEETS), len(PAGES))

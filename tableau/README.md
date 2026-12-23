@@ -2,6 +2,8 @@
 
 Three pages in `bank_marketing.twbx`, which opens in Tableau Public. `make export` creates the summary files in `exports/`, and `make workbook` builds the workbook from them. The files hold grouped counts only, with no row for any one person. The source license (CC BY 4.0) allows sharing with credit.
 
+**Redesign, not yet published:** `bank_marketing_story.twbx` tells the same story in plainer words, on three pages: Results, Who to call and Calling order. Each page has a light and a dark version, joined by a switch at the top. `make story-workbook` builds it, and the original workbook stays as it is.
+
 **Status:** built by script, opened in Tableau Public 2026.3.2 and compared with the check numbers below. **[Live on Tableau Public](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/ExecutiveOverview)**; screenshots are in `screenshots/`.
 
 | Page | Question it answers | Screenshot |
