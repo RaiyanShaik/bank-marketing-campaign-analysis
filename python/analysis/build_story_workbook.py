@@ -342,7 +342,9 @@ class Page:
         self.block(x, y, RIGHT - x, h, self.t.panel)
         self.block(x, y, 4, h, self.t.ink)
         ink = self.t.ink
-        runs = [("What to do\n", TEXT, ink, True), ("\n".join(lines), LABEL, ink, False)]
+        # Tableau drops runs that are only blank space, so each gap belongs to the words after it.
+        runs = [("What to do", TEXT, ink, True)]
+        runs += [("\n\n" + line, LABEL, ink, False) for line in lines]
         if then:
             runs += [("\n\nNext: ", LABEL, ink, True), (then, LABEL, ink, False)]
         self.text(x + 12, y + 6, RIGHT - x - 16, h - 10, *runs)
@@ -448,7 +450,7 @@ def results(t: Theme) -> Page:
                 page.block(x + 4 + 390 * start, 582, 1, 190, t.rule)
             page.text(x + 390 * start, 754, 60, 22, (str(year), FOOTNOTE, t.muted, False))
         page.chart(name, x + 4, 582, 390, 172)
-    page.advice(882, 540, 128, ["Never judge a campaign by its success rate alone. Show subscriptions beside it."],
+    page.advice(882, 540, 140, ["Never judge a campaign by its success rate alone. Show subscriptions beside it."],
                 "Who should the bank call first?")
     page.footnote(f"2008 starts in May, 2010 ends in November. Success rate is not shown for months with under {MONTHLY_MINIMUM} "
                   "contacts. Headings describe all contacts together.")
@@ -490,7 +492,7 @@ def who_to_call(t: Theme) -> Page:
         page.text(494, 532 + step * i + 8, 215, 24, (comparison, 10, t.ink, False))
     page.chart("Odds ranges", left, 532, width, 5 * step)
     page.chart("Odds by comparison", left, 532, width, 5 * step)
-    page.advice(902, 484, 236, [
+    page.advice(902, 484, 290, [
         "1. Call people who said yes recently first, then new people, then those who said no.",
         "2. In each group, call mobiles before landlines.",
         "3. Test up to three calls to people who said yes recently. The gain is not proven.",
@@ -525,7 +527,7 @@ def calling_order(t: Theme) -> Page:
     page.text(LEFT + 0.6 * 792 + 6, 726, 180, 24, ("Last 40% of the list", 10, t.ink, True))
     page.chart("Calls per subscription by tenth", LEFT, 488, 792, 290)
     page.text(LEFT, 580, 160, 22, (f"Random order: {RANDOM_CALLS:.1f}", FOOTNOTE, t.muted, False))
-    page.advice(882, 444, 214, [
+    page.advice(882, 444, 262, [
         "1. Test it first: call half of each list in this order, half in random order. About 5 months, or 19 if the true "
         "gain is half as large.",
         "2. When cutting calls, check the last 40% of the list first. 60% is a guide, not a rule.",
