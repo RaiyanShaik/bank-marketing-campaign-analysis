@@ -6,7 +6,7 @@
 
 ## In short
 
-- **A simple calling rule did at least as well as a predictive model.** Call recent subscribers first, past refusals last, and mobile before landline. Calling the top 30% of each month's list this way finds 41.3% of subscribers, about 340 more than random order over the 18 test months. The model finds 38.0% and random order 30.0%. In the fairest test, on 2010, the two were nearly level.
+- **A simple calling rule did at least as well as a predictive model.** Call recent subscribers first, past refusals last, and mobile before landline. Calling the top 30% of each month's list this way finds 41.3% of subscribers, about 340 more than random order over the 18 test months. The model finds 38.0% and random order 30.0%. In the fairest test, on 2010, the two were nearly level at the top 30%.
 - **The response rate alone misleads.** It rose from 4.8% to 52.1%, yet 2010 brought about half of 2009's subscriptions.
 - **The last 40% of the list is expensive.** It took about 12 calls per subscription, against 7 for the first 60%.
 - **Recent subscribers may deserve more than one call.** Their second and third calls did better than their first.
@@ -55,11 +55,11 @@ Compared within the same month, against people never contacted before:
 
 Mobile had twice the odds of landline (1.98).
 
-**Who says yes most, and why it can mislead.** Over-65s (47.2%), students (31.4%) and retired people (25.2%) top the list. People aged 35 to 54 (8.7%) and blue-collar workers (6.9%) are at the bottom.
+**Who says yes most, and why it can mislead.** People aged 65 and over (47.2%), students (31.4%) and retired people (25.2%) top the list. People aged 35 to 54 (8.7%) and blue-collar workers (6.9%) are at the bottom.
 
 ![Response by age and job](figures/story_groups.png)
 
-Most of the gap is timing. Over-65s were mostly called in months when 42.2% of everyone said yes, so they were only about 12% above average. The same is true of students and retired people. Education and existing loans were of little or no use either.
+Most of the gap is timing. In the months when people aged 65 and over were called, 42.2% of everyone said yes on average, so they were only about 12% above average. Students and retired people were also about 12% above the average for their months. Education and existing loans were of little or no use either.
 
 Interest rates and employment help explain when people said yes, but not who to call, because they changed far more between months than within them.
 
@@ -85,7 +85,7 @@ The last 40% took 41% of the calls and brought 28% of the subscriptions. The jum
 
 The model was also unfit for forecasting: it predicted 8.6% response, and the actual rate was 24.6%. Retraining it monthly did not clearly beat the rule either.
 
-I wrote the rule after seeing every year, which favors it in this table. The model in the table also stopped learning in April 2009. The fairest test gives both the same information: data up to the end of 2009, judged on 2010. There the rule found 44.6% of subscribers in the top 30% and the model 43.5%. The rule is the better choice because it is simpler and needs no retraining, not because it finds many more.
+I wrote the rule after seeing every year, which favors it in this table. The model in the table also stopped learning in April 2009. The fairest test gives both the same information: data up to the end of 2009, judged on 2010. There the rule found 44.6% of subscribers in the top 30% and the model 43.5%, a gap too small to be sure of. The rule is the better choice because it is simpler and needs no retraining, not because it finds many more.
 
 The rule does not depend only on recent subscribers. With them taken off the lists, it still found 35.4% at the top 30%, ahead of random order in all 18 test months.
 
@@ -97,7 +97,7 @@ In 2009 and 2010, a second or third call to a recent subscriber brought 41.2 sub
 
 | Priority | Action | Evidence | How to prove it |
 |---|---|---|---|
-| 1 | Order every list by the rule | Strong for "refusals last" and "mobile first". "Recent subscribers first" rests mostly on 2009 and 2010 | Call half of each list in rule order and half in random order. About 5 months at 2009 volumes, or 19 if the gain is half as large |
+| 1 | Order every list by the rule | Strong for "refusals last". "Mobile first" is clear in 2009 and 2010, but not in 2008 alone. "Recent subscribers first" rests mostly on 2009 and 2010 | Call half of each list in rule order and half in random order. About 5 months at 2009 volumes, or 19 if the gain is half as large |
 | 2 | Test calling recent subscribers up to three times | Promising. The bank may have called back those who sounded keenest | Randomly stop after one call or allow three. About 6 months, even if the gain is half as large |
 | 3 | Report calls and subscriptions beside the response rate | Direct from the data | No test needed |
 | 4 | Test before another mass push | An association only | Compare the results of extra calls on randomly chosen days |
@@ -116,6 +116,7 @@ In 2009 and 2010, a second or third call to a recent subscriber brought 41.2 sub
 ## Limitations
 
 - These are associations. Nobody was randomly assigned a channel, an order or a number of calls.
+- The model's fitting stopped early, at the software's default setting. Fitted fully, it finds 38.5% at the top 30% instead of 38.0%, still behind the rule.
 - The rule was written after seeing all years. It added almost nothing in 2008, when few people had a history.
 - "Refusals last" has an exception: 142 people contacted within the past month had refused, yet did better than new people. The group is small.
 - Half of the recent subscribers had been contacted within five days, so a second yes may be part of the same sale. Those contacted 6 to 27 days earlier said yes about as often in 2010 (76.7% against 77.5%), which makes this less likely.

@@ -14,7 +14,7 @@
 
 | Term | Meaning |
 |---|---|
-| **Recent subscribers** | Said yes to an earlier campaign and were last contacted within the past 27 days. The dashboards and data files call them "past subscribers" |
+| **Recent subscribers** | Said yes to an earlier campaign and were last contacted within the past 27 days. Some data files call them "past" or "previous" subscribers: it is the same group |
 | **Past refusals** | Contacted in an earlier campaign that did not succeed |
 | **New people** | Never contacted in an earlier campaign |
 | **The model** | A statistical model that ranks people by how likely they are to say yes |
@@ -28,11 +28,11 @@
 
 The share of people saying yes rose from 4.8% to 52.1%. But the bank made far fewer calls in 2010 and won about half of 2009's subscriptions. **A response rate needs the number of subscriptions beside it.**
 
-### 2. Over-65s and students seem the best people to call. Mostly, it's timing.
+### 2. People aged 65 and over, and students, seem the best to call. Mostly, it's timing.
 
 ![Response by age and job, compared with everyone called in the same months](docs/figures/story_groups.png)
 
-47% of over-65s said yes, against 9% of people aged 35 to 54. But over-65s were mostly called in months when 42% of everyone said yes. Allowing for that, they were only about 12% above average. **Age and job are weak reasons to call someone first.**
+47% of people aged 65 and over said yes, against 9% of people aged 35 to 54. But in the months they were called, 42% of everyone said yes on average. Allowing for that, they were only about 12% above average. **Age and job are weak reasons to call someone first.**
 
 ### 3. History with the bank matters far more.
 
@@ -46,7 +46,7 @@ Within the same month, recent subscribers had 3.9 times the odds of saying yes t
 
 The rule is recent subscribers first, past refusals last, and mobile before landline. Calling the first 30% of each month's list finds **41.3%** of subscribers with the rule, 38.0% with the model and 30.0% in random order.
 
-In the fairest test, on 2010, the two were nearly level (44.6% and 43.5%), so I chose the simpler one.
+In the fairest test, on 2010, the two were nearly level at that 30% (44.6% and 43.5%), so I chose the simpler one.
 
 ### 5. After about 60% of the list, each yes takes far more calls.
 
@@ -60,7 +60,7 @@ The last 40% of the list took 41% of the calls and brought 28% of the subscriber
 
 - **Call in this order,** with mobile numbers before landlines in each group.
 - **Stop when a subscriber costs more than a deposit is worth.** Check the bottom 40% of the list first.
-- **Test up to three calls to recent subscribers.** Their second and third calls brought 41.2 subscriptions per 100, against 36.2 for their first. The bank may have called back the keenest.
+- **Test up to three calls to recent subscribers.** In 2009 and 2010, their second and third calls brought 41.2 subscriptions per 100, against 36.2 for their first. The bank may have called back the keenest.
 
 **What it's worth:** calling the first 30% of each list in this order reached about 340 more subscribers than random order would, over the 18 test months. The data has no costs or deposit values, so I can't put a profit on it.
 

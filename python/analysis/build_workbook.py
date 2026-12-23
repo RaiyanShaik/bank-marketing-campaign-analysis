@@ -74,7 +74,7 @@ CALCULATIONS = {
         "per100": ("Yes per 100 calls", "100 * SUM([subscriptions]) / SUM([calls])", DECIMAL)},
 }
 COLORS = {
-    "history": {"Past subscriber": BLUE, "New person": ORANGE, "Past refusal": GREEN},
+    "history": {"Recent subscriber": BLUE, "New person": ORANGE, "Past refusal": GREEN},
     "approach": {"Simple rule": ORANGE, "Model": BLUE, "Random order": GRAY},
     "still_clear": {"Clear": BLUE, "Not clear": GRAY}}
 PREFIX = {"None": "none", "Sum": "sum", "Avg": "avg", "User": "usr", "Month-Trunc": "tmn"}
@@ -444,10 +444,10 @@ PAGES = [
           ("filter", "Calls by month", "history", "", 84, 25, 16, 18),
           ("filter", "Calls by month", "channel", "", 84, 41, 16, 14)]),
     Page("Response Drivers",
-         "Past subscribers respond best, but they are a minority of contacts",
+         "Recent subscribers respond best, but they are a minority of contacts",
          "The bottom row compares groups within the chosen year. Odds ratios compare the same month; above 1 means "
-         "more likely to subscribe. Every past subscriber here was last contacted within 27 days, so this does "
-         "not cover older customers. These are associations, not proof of cause.",
+         "more likely to subscribe. Every recent subscriber was last contacted within 27 days, so this does "
+         "not cover people who subscribed longer ago. These are associations, not proof of cause.",
          [("Same-month odds", 0, 7, 50, 50), ("Repeat calls", 50, 7, 37, 50),
           ("Share of contacts", 0, 57, 29, 35), ("Share of subscriptions", 29, 57, 29, 35),
           ("Calls needed per subscription", 58, 57, 29, 35)],
