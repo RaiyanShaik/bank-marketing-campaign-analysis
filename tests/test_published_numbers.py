@@ -184,11 +184,11 @@ def test_the_calling_rule(share):
 def test_the_rule_in_words():
     won, calls = called(TEST, 0.3)
     assert len({r["month"] for r in TEST}) == 18
-    assert f"**{100 * won / total(TEST):.1f}%** of subscribers with the rule" in README
+    assert f"**{100 * won / total(TEST):.1f}%** of subscribers in this order" in README
     assert f"took {calls / won:.1f} calls per subscription, against {per_yes(TEST):.1f}" in CASE
     late = in_year(ROWS, 2010)
     share = 100 * called(late, 0.3)[0] / total(late)
-    assert f"the rule found {share:.1f}% of subscribers in the top 30%" in CASE
+    assert f"the suggested order found {share:.1f}% of subscribers in the top 30%" in CASE
     rest = [r for r in TEST if r["poutcome"] != "success"]
     assert f"still found {100 * called(rest, 0.3)[0] / total(rest):.1f}% at the top 30%" in CASE
     for month in {r["month"] for r in rest}:

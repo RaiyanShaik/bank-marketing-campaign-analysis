@@ -12,9 +12,9 @@ The links at the top move between pages, and the **Dark mode** switch changes th
 
 ## Words used
 
-The dashboard uses plainer names than some of the project's files:
+The README, the case study and the dashboard use plainer names than the data files, the code and the technical documents:
 
-| Dashboard | Elsewhere in the project | Meaning |
+| Name | In the files and code | Meaning |
 |---|---|---|
 | Said yes recently | Recent subscriber | Said yes to an earlier campaign, last contacted within 27 days |
 | New people | New person | Never contacted in an earlier campaign |

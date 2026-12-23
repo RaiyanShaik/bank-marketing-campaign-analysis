@@ -22,7 +22,7 @@ from config import ROOT
 from features.calling_days import calling_day, resample_days
 from features.model_features import split_by_time
 from modeling.evaluation import SEED, capture
-from modeling.figures import GRID, INK, MODEL, MUTED, RULE, finish
+from modeling.figures import ACCENT, BLACK, DASHBOARD, GREY, GRID, finish
 from modeling.train import rule_score
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
@@ -32,7 +32,10 @@ RESULTS = ROOT / "docs/results"
 HISTORY = {"success": "Recent subscribers", "nonexistent": "New people",
            "failure": "Past refusals"}
 TENTHS = np.linspace(0, 1, 11)
-FADED = "#b8bec6"
+# The names the README, the case study and the dashboard use.
+NAMES = {"Recent subscribers": "Said yes recently", "New people": "New people",
+         "Past refusals": "Said no before"}
+EARLY = "#858585"  # the dashboard's grey for calls
 
 
 def history_by_year(frame: pd.DataFrame) -> pd.DataFrame:
@@ -97,80 +100,84 @@ def list_slices(test: pd.DataFrame) -> pd.DataFrame:
 
 def clean(axis: plt.Axes, title: str) -> None:
     """Bars carry their own labels, so the value axis and grid are not needed."""
-    axis.set_title(title, loc="left", fontsize=11, color=INK)
+    axis.set_title(title, loc="left", fontsize=11, color=BLACK)
     axis.grid(False)
     axis.set_yticks([])
     axis.spines["left"].set_visible(False)
     axis.tick_params(length=0)
 
 
+@plt.rc_context(DASHBOARD)
 def draw_years(table: pd.DataFrame) -> None:
     years = table.groupby("year")[["records", "subscriptions"]].sum()
     labels = ["2008\n(from May)", "2009", "2010\n(to November)"]
     figure, axes = plt.subplots(1, 2, figsize=(8, 3.8))
     for axis, values, title, text in (
-        (axes[0], years["subscriptions"] / years["records"], "Share who said yes", "{:.1%}"),
-        (axes[1], years["subscriptions"], "Subscriptions won", "{:,.0f}")):
-        bars = axis.bar(labels, values, width=0.6, color=[FADED, FADED, MODEL])
-        axis.bar_label(bars, [text.format(value) for value in values], padding=3, color=INK)
+        (axes[0], years["subscriptions"] / years["records"], "Success rate (subscriptions ÷ contacts)", "{:.1%}"),
+        (axes[1], years["subscriptions"], "Subscriptions", "{:,.0f}")):
+        bars = axis.bar(labels, values, width=0.6, color=[GREY, GREY, ACCENT])
+        axis.bar_label(bars, [text.format(value) for value in values], padding=3, color=BLACK)
         axis.margins(y=0.12)
         clean(axis, title)
-    figure.suptitle("2010 had the best response rate, but about half of 2009's subscriptions",
-                    x=0.02, ha="left", fontsize=12.5)
+    figure.suptitle("2010 had the best success rate, but about half of 2009's subscriptions",
+                    x=0.02, ha="left", fontsize=12.5, fontweight="bold")
     finish(figure, "story_years")
 
 
+@plt.rc_context(DASHBOARD)
 def draw_groups(table: pd.DataFrame) -> None:
     figure, axes = plt.subplots(1, 2, figsize=(9.5, 5), sharex=True)
     for axis, trait in zip(axes, ("Age", "Job")):
         rows = table[(table["trait"] == trait) & (table["group"] != "unknown")][::-1]
         names = rows["group"].str.replace("admin.", "admin", regex=False).str.capitalize()
         axis.hlines(names, rows["same_months_average"], rows["response"], color=GRID, linewidth=4)
-        axis.scatter(rows["same_months_average"], names, s=62, color=FADED, zorder=3,
+        axis.scatter(rows["same_months_average"], names, s=62, color=GREY, zorder=3,
                      edgecolor="white", label="Everyone called in the same months")
-        axis.scatter(rows["response"], names, s=62, color=MODEL, zorder=4,
+        axis.scatter(rows["response"], names, s=62, color=ACCENT, zorder=4,
                      edgecolor="white", label="This group")
         axis.set_title(trait, loc="left", fontsize=11)
         axis.xaxis.set_major_formatter(PercentFormatter(1, decimals=0))
-        axis.set(xlim=(0, 0.52), xlabel="Share who said yes")
+        axis.set(xlim=(0, 0.52), xlabel="Success rate")
         axis.grid(axis="y", visible=False)
-        axis.tick_params(axis="y", length=0, labelcolor=INK)
+        axis.tick_params(axis="y", length=0, labelcolor=BLACK)
         axis.spines["left"].set_visible(False)
     axes[1].legend(loc="lower right", fontsize=9, frameon=True, facecolor="white",
                    edgecolor="white", framealpha=1)
     figure.suptitle("People 65+ and students look best, but they were mostly called in good months",
-                    x=0.02, ha="left", fontsize=12.5)
+                    x=0.02, ha="left", fontsize=12.5, fontweight="bold")
     finish(figure, "story_groups")
 
 
+@plt.rc_context(DASHBOARD)
 def draw_history(table: pd.DataFrame) -> None:
     rows = table[table["year"] == "2010"].set_index("history").loc[list(HISTORY.values())]
     figure, axis = plt.subplots(figsize=(7, 3.6))
-    bars = axis.bar(rows.index, rows["response"], width=0.55, color=[MODEL, FADED, FADED])
-    axis.bar_label(bars, [f"{value:.0%}" for value in rows["response"]], padding=3, color=INK,
+    bars = axis.bar(rows.index.map(NAMES), rows["response"], width=0.55, color=[ACCENT, GREY, GREY])
+    axis.bar_label(bars, [f"{value:.0%}" for value in rows["response"]], padding=3, color=BLACK,
                    fontsize=12)
     axis.margins(y=0.12)
-    clean(axis, "Share who said yes in 2010")
-    axis.tick_params(axis="x", labelcolor=INK)
-    figure.suptitle("A recent yes is the best sign of another", x=0.02, ha="left", fontsize=12.5)
+    clean(axis, "Success rate in 2010")
+    axis.tick_params(axis="x", labelcolor=BLACK)
+    figure.suptitle("People who said yes recently are the most likely to subscribe", x=0.02, ha="left", fontsize=12.5, fontweight="bold")
     finish(figure, "story_history")
 
 
+@plt.rc_context(DASHBOARD)
 def draw_slices(table: pd.DataFrame) -> None:
     labels = [f"{low:.0%}–{high:.0%}".replace("%–", "–")
               for low, high in zip(table["list_from"], table["list_to"])]
     values = table["calls_per_subscription"]
     figure, axis = plt.subplots(figsize=(8.5, 4.2))
-    axis.bar(labels, values, width=0.7, color=[MODEL] * 6 + [RULE] * 4)
+    axis.bar(labels, values, width=0.7, color=[EARLY] * 6 + [ACCENT] * 4)
     axis.errorbar(labels, values, yerr=[values - table["ci_low"], table["ci_high"] - values],
-                  fmt="none", ecolor=MUTED, elinewidth=1.2, capsize=3)
+                  fmt="none", ecolor=BLACK, elinewidth=1.2, capsize=3)
     for place, value in enumerate(values):
         axis.text(place, 0.35, f"{value:.1f}", ha="center", color="white", fontweight="bold")
-    clean(axis, "Calls needed per subscriber, by part of the list (lines show the likely range)")
-    axis.set_xlabel("Part of each month's list, in the order of the rule")
+    clean(axis, "Calls per subscription, by part of the list (lines show the likely range)")
+    axis.set_xlabel("Part of each month's list, in the suggested order")
     axis.tick_params(axis="x", labelsize=9)
     figure.suptitle("After about 60% of the list, each yes takes far more calls",
-                    x=0.02, ha="left", fontsize=12.5)
+                    x=0.02, ha="left", fontsize=12.5, fontweight="bold")
     finish(figure, "story_slices")
 
 
@@ -181,7 +188,8 @@ def main() -> None:
     tables = {"history_by_year": history_by_year(frame), "group_ranking": group_ranking(frame),
               "list_slices": list_slices(test)}
     for name, table in tables.items():
-        table.to_csv(RESULTS / f"{name}.csv", index=False, float_format="%.4g")
+        table.to_csv(RESULTS / f"{name}.csv", index=False,
+                     float_format="%.6g" if name == "list_slices" else "%.4g")  # shown to 0.1: 12.249
         log.info("saved docs/results/%s.csv (%d rows)", name, len(table))
     draw_years(tables["history_by_year"])
     draw_groups(tables["group_ranking"])
