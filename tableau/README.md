@@ -8,7 +8,7 @@
 | [Who to call](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/Whotocall) | Who should the bank call first, and how many times? | [View](screenshots/2_who_to_call.png) |
 | [Calling order](https://public.tableau.com/app/profile/raiyan.hussain.shaik/viz/bank_marketing_17976684522530/Callingorder) | How much does the calling order help? | [View](screenshots/3_calling_order.png) |
 
-The links at the top move between pages, and the **Dark mode** switch changes the colors. Your filter choices carry over.
+The links at the top move between pages, and the switch beside them changes between light and dark mode. Your filter choices carry over.
 
 ## Words used
 
