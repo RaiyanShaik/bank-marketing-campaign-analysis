@@ -20,7 +20,7 @@ from analysis.tableau_parts import DECIMAL, RATE, Source, fixed_id, log, q, shee
 OUTPUT = base.ROOT / "tableau/bank_marketing_story.twbx"
 WIDTH, HEIGHT, LEFT, RIGHT = 1280, 850, 46, 1234  # page size and side margins, in pixels
 FONT = "Arial"
-HEADLINE, BIG, NUMBER, TEXT, LABEL, FOOTNOTE = 23, 34, 22, 12, 11, 9  # text sizes, in points
+HEADLINE, BIG, NUMBER, MENU, TEXT, LABEL, FOOTNOTE = 23, 34, 22, 13, 12, 11, 9  # text sizes, in points
 
 
 @dataclass(frozen=True)
@@ -344,10 +344,10 @@ class Page:
         self.place(x, 12, w, 50, f"name={q(sheet.name)} param='{sheet.ref((column, 'None'))}' type='filter' {mode}")
 
     def button(self, x, w, caption, target, color):
-        self.place(x, 26, w, 28, "type='dashboard-object'", (
+        self.place(x, 22, w, 34, "type='dashboard-object'", (
             f"<button action='tabdoc:goto-sheet window-id=&quot;{fixed_id('window', target)}&quot;' button-type='text'>"
             f"<button-visual-state><caption>{caption}</caption><button-caption-font-style fontcolor='{color}' "
-            f"fontname='{FONT}' fontsize='10' /><format attr='background-color' value='{self.t.page}' />"
+            f"fontname='{FONT}' fontsize='{MENU}' /><format attr='background-color' value='{self.t.page}' />"
             "</button-visual-state></button>"))
 
     def top(self, question, headline, detail):
@@ -355,18 +355,19 @@ class Page:
         t, x = self.t, LEFT
         for title, width in TITLES.items():  # Tableau Public shows hidden charts as tabs, so tabs stay off
             if title == self.title:
-                self.text(x, 26, width, 28, (title, 10, t.ink, True), center=True)
+                self.text(x, 22, width, 34, (title, MENU, t.ink, True), center=True)
             else:
-                self.button(x, width, title, title + t.suffix, t.muted)
+                self.button(x, width, title, title + t.suffix, t.ink)
             x += width + 14
+        self.rule(63)  # sets the menu apart from the page
         other = LIGHT if t is DARK else DARK
         self.text(556, 26, 80, 28, (f"{t.name.capitalize()} mode", 10, t.muted, False))  # the mode you are in
         self.place(634, 28, 42, 24, "type='dashboard-object'", (
             f"<button action='tabdoc:goto-sheet window-id=&quot;{fixed_id('window', self.title + other.suffix)}&quot;' "
             f"button-type='image'><button-visual-state><image-path>Image/switch_{t.name}.png</image-path>"
             f"<tooltip-text>Switch to {other.name} mode</tooltip-text></button-visual-state></button>"))
-        self.text(LEFT, 62, 1000, 28, (question, LABEL, t.muted, False))
-        self.text(LEFT, 90, 1188, 46, *((words, HEADLINE, t.accent if marked else t.ink, True) for words, marked in headline))
+        self.text(LEFT, 69, 1000, 28, (question, LABEL, t.muted, False))
+        self.text(LEFT, 94, 1188, 46, *((words, HEADLINE, t.accent if marked else t.ink, True) for words, marked in headline))
         self.text(LEFT, 136, 1188, 30, (detail, TEXT, t.muted, False))
         self.rule(174)
 
@@ -519,7 +520,7 @@ def calling_order(t: Theme) -> Page:
     return page
 
 
-TITLES = {"Results": 86, "Who to call": 100, "Calling order": 112}  # page names and link widths
+TITLES = {"Results": 100, "Who to call": 126, "Calling order": 142}  # page names and link widths
 PAGES = [build(theme) for theme in THEMES for build in (results, who_to_call, calling_order)]
 
 
