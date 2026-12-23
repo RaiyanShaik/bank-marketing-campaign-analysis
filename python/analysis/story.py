@@ -138,7 +138,7 @@ def draw_groups(table: pd.DataFrame) -> None:
         axis.spines["left"].set_visible(False)
     axes[1].legend(loc="lower right", fontsize=9, frameon=True, facecolor="white",
                    edgecolor="white", framealpha=1)
-    figure.suptitle("Over-65s and students look best, but they were mostly called in good months",
+    figure.suptitle("People 65+ and students look best, but they were mostly called in good months",
                     x=0.02, ha="left", fontsize=12.5)
     finish(figure, "story_groups")
 

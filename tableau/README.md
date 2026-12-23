@@ -21,7 +21,7 @@ The workbook already contains everything below. These steps explain how each cha
 3. Check that `period` has a calendar icon (a date). If not, click the icon and choose **Date**.
 4. Rates must be calculated from totals. **Never average a rate column.**
 
-Colors: past subscriber blue `#257de0`, new person orange `#f47230`, past refusal green `#00b894`. Keep them the same on every page.
+Colors: recent subscriber blue `#257de0`, new person orange `#f47230`, past refusal green `#00b894`. Keep them the same on every page.
 
 ## Page 1: Executive Overview
 
@@ -65,17 +65,17 @@ Colors: past subscriber blue `#257de0`, new person orange `#f47230`, past refusa
 
 **Check your numbers**
 
-- Odds ratios: past subscribers 3.87, mobile 1.98, past refusals 0.67.
-- Yes per 100 calls to past subscribers: 36.2, 41.4, 40.7, then 23.2 for four or more.
+- Odds ratios: recent subscribers 3.87, mobile 1.98, past refusals 0.67.
+- Yes per 100 calls to recent subscribers: 36.2, 41.4, 40.7, then 23.2 for four or more.
 
-| Past subscribers | Share of people | Share of subscriptions | Calls per subscription |
+| Recent subscribers | Share of contacts | Share of subscriptions | Calls per subscription |
 |---|---|---|---|
 | 2009 | 6% | 18% | 3.1 |
 | 2010 | 31% | 47% | 2.4 |
 
-**Title:** Past subscribers respond best, but they are a minority of contacts
+**Title:** Recent subscribers respond best, but they are a minority of contacts
 
-**Never compare groups across all years together.** Past subscribers would look better than they are (3% of contacts, 19% of subscriptions), because most were called in years when everyone responded well.
+**Never compare groups across all years together.** Recent subscribers would look better than they are (3% of contacts, 19% of subscriptions), because most were called in years when everyone responded well.
 
 ## Page 3: Predictive Targeting
 
@@ -99,7 +99,7 @@ Colors: past subscriber blue `#257de0`, new person orange `#f47230`, past refusa
 | 30% | 3,707 | 1,252 | 1,782 | 342 | 6.0 |
 | 50% | 6,178 | 1,873 | 1,161 | 356 | 6.8 |
 
-At 30%, the model reaches 1,152 and random order 910. Random order needs 8.6 calls per yes at every size. The gain of 342 has a 95% interval of about 300 to 365: the rule's share found (39.9% to 42.0%, `docs/model/model_vs_rule.csv`) minus 30%, times 3,034 subscribers.
+At 30%, the model reaches 1,152 and random order 910. Random order needs 8.6 calls per yes at every size. The gain of 342 is the difference between two rounded counts (1,252 and 910); before rounding it is 341.5. It has a 95% interval of about 300 to 365: the rule's share found (39.9% to 42.0%, `docs/model/model_vs_rule.csv`) minus 30%, times 3,034 subscribers.
 
 **Title:** Calling the best 30% of the list first reaches about 340 more subscribers than random order
 

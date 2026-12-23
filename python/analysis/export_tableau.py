@@ -20,8 +20,13 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger("export_tableau")
 
 OUTPUT = ROOT / "tableau/exports"
-HISTORY = {"success": "Past subscriber", "nonexistent": "New person", "failure": "Past refusal"}
+HISTORY = {"success": "Recent subscriber", "nonexistent": "New person", "failure": "Past refusal"}
 CHANNEL = {"cellular": "Mobile", "telephone": "Landline"}
+# The dashboards use the same names as the case study.
+ODDS_LABELS = {
+    "Previous subscribers vs never contacted": "Recent subscribers vs new people",
+    "Previous refusals vs never contacted": "Past refusals vs new people",
+    "Cellular vs telephone": "Mobile vs landline"}
 COUNTS = {"records": ("subscribed", "size"), "calls": ("campaign", "sum"),
           "subscriptions": ("subscribed", "sum")}
 
@@ -119,6 +124,7 @@ def main() -> None:
         "response_segments": response_segments(frame),
         "repeat_calls": repeat_calls(frame),
         "same_month_odds": odds.assign(
+            comparison=odds["comparison"].replace(ODDS_LABELS),
             still_clear=odds["still_clear"].map({True: "Clear", False: "Not clear"})),
         "targeting_gains": gains,
         "call_list_plan": call_list_plan(gains),

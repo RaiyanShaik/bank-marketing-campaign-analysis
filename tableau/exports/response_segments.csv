@@ -1,13 +1,13 @@
 segment_type,segment,year,records,calls,subscriptions,expected_subscriptions,record_share,subscription_share
 Contact history,New person,2008,26956,76137,1312,1299.24,0.973492,0.979836
 Contact history,Past refusal,2008,699,1305,24,37.9245,0.0252438,0.0179238
-Contact history,Past subscriber,2008,35,71,3,1.83905,0.00126399,0.00224048
+Contact history,Recent subscriber,2008,35,71,3,1.83905,0.00126399,0.00224048
 Contact history,New person,2009,7764,16982,1451,1485.28,0.678671,0.651257
 Contact history,Past refusal,2009,2986,6117,385,526.919,0.261014,0.172801
-Contact history,Past subscriber,2009,690,1221,392,215.8,0.0603147,0.175943
+Contact history,Recent subscriber,2009,690,1221,392,215.8,0.0603147,0.175943
 Contact history,New person,2010,843,1626,378,439.163,0.409621,0.352283
 Contact history,Past refusal,2010,567,1104,196,296.405,0.27551,0.182665
-Contact history,Past subscriber,2010,648,1191,499,337.432,0.314869,0.465051
+Contact history,Recent subscriber,2010,648,1191,499,337.432,0.314869,0.465051
 Channel,Landline,2008,13714,39507,539,557.368,0.495269,0.402539
 Channel,Mobile,2008,13976,38006,800,781.632,0.504731,0.597461
 Channel,Landline,2009,942,2743,138,202.864,0.0823427,0.061939

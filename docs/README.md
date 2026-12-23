@@ -39,4 +39,4 @@
 | [`adjusted_odds_ratios.csv`](results/adjusted_odds_ratios.csv) | What does each trait add once the others are considered? |
 | [`data_profile.csv`](results/data_profile.csv) | What is missing or unusual in each column? |
 
-**One name to know:** "past subscriber" in the files and dashboards is the same group as "recent subscribers" in the case study. All of them were last contacted within 27 days.
+**One name to know:** "past subscriber" or "previous subscriber" in the files is the same group as "recent subscribers" in the case study. All of them were last contacted within 27 days.

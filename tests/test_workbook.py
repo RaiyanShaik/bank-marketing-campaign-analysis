@@ -85,7 +85,7 @@ def test_page_text_matches_the_data(layout):
     assert "about 300 to 365" in pages["Predictive Targeting"]
     # "They are a minority of contacts" must hold in every year.
     shares = pd.read_csv(ROOT / "tableau/exports/response_segments.csv")
-    past = shares[shares["segment"] == "Past subscriber"]
+    past = shares[shares["segment"] == "Recent subscriber"]
     assert len(past) == 3 and (past["record_share"] < 0.5).all()
     assert "they are a minority of contacts" in pages["Response Drivers"]
 

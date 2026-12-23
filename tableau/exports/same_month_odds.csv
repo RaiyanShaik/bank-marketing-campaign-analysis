@@ -1,7 +1,7 @@
 comparison,month_odds_ratio,day_ci_low,day_ci_high,still_clear
-Previous subscribers vs never contacted,3.874,3.279,4.434,Clear
-Previous refusals vs never contacted,0.672,0.6038,0.7502,Clear
-Cellular vs telephone,1.979,1.759,2.307,Clear
+Recent subscribers vs new people,3.874,3.279,4.434,Clear
+Past refusals vs new people,0.672,0.6038,0.7502,Clear
+Mobile vs landline,1.979,1.759,2.307,Clear
 11+ calls vs 1 call,0.5498,0.3255,0.7935,Clear
 Students vs other jobs,1.239,1.031,1.491,Clear
 Retired vs other jobs,1.231,1.073,1.411,Clear

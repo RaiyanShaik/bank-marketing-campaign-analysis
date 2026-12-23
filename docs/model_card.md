@@ -34,7 +34,7 @@ Nothing is shuffled. The response rate more than quadruples between the two peri
 
 ## How the model was chosen
 
-Eighteen candidates (logistic regression and gradient boosting, with and without economic indicators) were each trained on earlier months and checked on later ones, four times, using training rows only. Boosting had to beat logistic regression by 0.01 to justify its complexity; this was fixed before any test row was scored. Best boosting reached 0.5289 and best logistic 0.5288, so **logistic regression** was chosen.
+Eighteen candidates (logistic regression and gradient boosting, with and without economic indicators) were each trained on earlier months and checked on later ones, four times, using training rows only. Boosting had to beat logistic regression by 0.01 to justify its complexity; this was fixed before any test row was scored. Best boosting reached 0.5289 and best logistic 0.5288, so **logistic regression** was chosen. The choice of inputs was close: see [Fitting stopped early](#fitting-stopped-early).
 
 Those scores are close to 0.5, which is chance. In 2008 almost nobody had a contact history, and nothing else separated people well within a month.
 
@@ -58,7 +58,7 @@ Those scores are close to 0.5, which is chance. In 2008 almost nobody had a cont
 
 ## The model against a simple rule
 
-The rule: **past subscribers first, past refusals last, and cellular before telephone among equals.**
+The rule: **recent subscribers first, past refusals last, and cellular before telephone among equals.**
 
 Share of all subscribers found when only part of each month's list is called:
 
@@ -74,9 +74,24 @@ Same-month AUC is 0.583 for the model and 0.596 for the rule; that gap could be 
 
 **The rule needs contact history.** In 2008, when nearly everyone was new, it found 5.0% response against 4.8% for random order. Its value comes from 2009 and 2010.
 
-**The rule has some hindsight.** It came from Day 2, which looked at every year, including the test period. Training rows alone support "refusals last" (odds ratio 0.56, 0.41 to 0.76) and "cellular first" (1.30, 1.04 to 1.64). They do not prove "past subscribers first": there were only 50 such people (1.35, 0.57 to 3.19). So the comparison above leans in the rule's favour: those two supported parts alone find 35.5% at the top 30%, 2.5 points less than the model (−4.7 to −0.6).
+**The rule has some hindsight.** It came from Day 2, which looked at every year, including the test period. Training rows alone support "refusals last" (odds ratio 0.56, 0.44 to 0.69, redrawing whole calling days). "Cellular first" is borderline (1.30, 0.98 to 1.77): it looked clear only when calls on the same day were treated as unrelated. They do not prove "recent subscribers first": there were only 50 such people (1.35, 0.48 to 2.53). So the comparison above leans in the rule's favour: "refusals last" and "cellular first" alone find 35.5% at the top 30%, 2.5 points less than the model (−4.7 to −0.6).
 
-**2010 alone is the fairer test, if both use the same data.** Records from 2008 and 2009 already support all three parts (past subscribers 3.71, refusals 0.68, cellular 1.59, all clear). In 2010 the full rule found 44.6% at the top 30%, against 43.5% for this model retrained once on 2008 and 2009: 1.0 points more (0.1 to 2.4). The model as tested above, which stopped learning in April 2009, found only 37.7% in 2010, so most of that gap came from being out of date. See `docs/evidence/`.
+**2010 alone is the fairer test, if both use the same data.** Records from 2008 and 2009 already support all three parts (recent subscribers 3.71, refusals 0.68, cellular 1.59, all clear). In 2010 the full rule found 44.6% at the top 30%, against 43.5% for this model retrained once on 2008 and 2009: 1.0 points more (0.1 to 2.4). Treat that gap as borderline: with the model fitted fully, a second method gives 0.0 to 2.2. The model as tested above, which stopped learning in April 2009, found only 37.7% in 2010, so most of that gap came from being out of date. See `docs/evidence/`.
+
+## Fitting stopped early
+
+The logistic model was fitted with the software's default stopping rule, which ended before the best fit was reached and gave no warning. A separate rebuild on 2026-12-23 found this. The published numbers are correct for the model as fitted. Fitted fully, with the same inputs and settings:
+
+| | As published | Fitted fully |
+|---|---|---|
+| Same-month AUC | 0.583 | 0.583 |
+| ROC-AUC | 0.626 | 0.656 |
+| PR-AUC | 0.389 | 0.421 |
+| Average prediction (actual 24.6%) | 8.6% | 9.3% |
+| Found at top 20% / 30% / 50% | 26.8% / 38.0% / 59.2% | 27.2% / 38.5% / 59.1% |
+| Behind the rule at 30%, points | 3.3 | 2.7 (0.3 to 4.4) |
+
+The verdict does not change. The choice of inputs is less certain: on training folds, logistic models with and without economic indicators then tie at 0.5264.
 
 ## Threshold
 
@@ -105,7 +120,7 @@ There are no records for January and February 2010.
 
 ## What the model relies on
 
-Shuffling an input and measuring the loss in same-month AUC: previous contacts (0.026), days since the previous campaign (0.024), channel (0.020), previous outcome (0.013) and credit default (0.011). Contact history and channel are the same things the rule uses. Age, loans and weekday added nothing measurable. History inputs overlap, so read them as a group.
+Shuffling an input and measuring the loss in same-month AUC: previous contacts (0.026), days since the previous campaign (0.024), channel (0.020), previous outcome (0.013) and credit default (0.011). Contact history and channel are the same things the rule uses. Age, loans and weekday added nothing measurable. History inputs overlap, so read them as a group: their order changes from one shuffle to the next, and when the model is fitted fully.
 
 ## Intended use
 
