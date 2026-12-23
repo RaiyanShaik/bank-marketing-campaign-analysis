@@ -8,7 +8,6 @@
 | [Evidence review](EVIDENCE_REVIEW.md) | How well each claim is backed, and what was withdrawn |
 | [Model card](model_card.md) | How the model was built and tested, and why not to use it |
 | [Data dictionary](data_dictionary.md) | What each column and metric means |
-| [Project log](PROJECT_LOG.md) | Working notes: what was done each day, and why |
 
 ## Check a number
 
