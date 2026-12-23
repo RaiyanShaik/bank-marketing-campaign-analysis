@@ -32,7 +32,7 @@ def test_light_comes_first_and_every_page_has_a_dark_twin():
 
 @pytest.mark.parametrize("title", built.TITLES)
 def test_both_themes_say_and_show_the_same(title):
-    assert words(title) == words(f"{title} (dark)")
+    assert words(title).replace("Light mode", "Dark mode") == words(f"{title} (dark)")
     light, dark = (next(p for p in built.PAGES if p.name == n) for n in (title, f"{title} (dark)"))
     assert [f"{c} (dark)" for c in light.charts] == dark.charts
 
@@ -46,6 +46,11 @@ def test_every_button_leads_to_a_real_page_and_the_switch_to_its_twin():
         (switch,) = [windows[i] for i, kind in targets if kind == "image"]
         assert {switch, page.name} == {page.title, f"{page.title} (dark)"}
         assert all(windows[i].endswith("(dark)") == (page.t is built.DARK) for i, kind in targets if kind == "text")
+
+
+def test_the_switch_names_the_mode_you_are_in():
+    for page in built.PAGES:
+        assert re.findall(r">(\w+ mode)</run>", page.xml()) == [f"{page.t.name.capitalize()} mode"]
 
 
 def test_filters_move_both_themes():

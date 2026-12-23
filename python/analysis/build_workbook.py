@@ -360,7 +360,7 @@ class Page:
                 self.button(x, width, title, title + t.suffix, t.muted)
             x += width + 14
         other = LIGHT if t is DARK else DARK
-        self.text(556, 26, 80, 28, ("Dark mode", 10, t.muted, False))
+        self.text(556, 26, 80, 28, (f"{t.name.capitalize()} mode", 10, t.muted, False))  # the mode you are in
         self.place(634, 28, 42, 24, "type='dashboard-object'", (
             f"<button action='tabdoc:goto-sheet window-id=&quot;{fixed_id('window', self.title + other.suffix)}&quot;' "
             f"button-type='image'><button-visual-state><image-path>Image/switch_{t.name}.png</image-path>"
