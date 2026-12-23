@@ -1,491 +1,526 @@
-"""Build the Tableau workbook (three dashboard pages) from tableau/exports/.
+"""Build the Tableau workbook from the saved results: three pages, each drawn light and dark.
 
-A .twbx file is a zip holding one XML workbook and its data files. Tableau Public accepts only
-its own extract format (.hyper), so each CSV is converted first. Writing it here keeps the
-dashboards reproducible: after `make export`, `make workbook` rebuilds them.
+Writing it here keeps the dashboards reproducible: after `make export`, `make workbook` rebuilds them.
 Run with: make workbook
 """
 
-import logging
+import io
+import math
 import tempfile
-import uuid
 import zipfile
+from dataclasses import dataclass
 from pathlib import Path
-from xml.sax.saxutils import quoteattr
 
 import pandas as pd
-from tableauhyperapi import (
-    Connection, CreateMode, HyperProcess, Inserter, SqlType, TableDefinition, TableName,
-    Telemetry,
-)
+from PIL import Image, ImageDraw
 
-from config import ROOT
+from analysis import tableau_parts as base
+from analysis.tableau_parts import DECIMAL, RATE, Source, fixed_id, log, q, sheet_window
 
-logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-log = logging.getLogger("build_workbook")
-
-EXPORTS = ROOT / "tableau/exports"
-OUTPUT = ROOT / "tableau/bank_marketing.twbx"
-BLUE, ORANGE, GREEN, GRAY, INK, MUTED = (
-    "#257de0", "#f47230", "#00b894", "#8c8c8c", "#191919", "#666666")
-SOURCE = "Source: Moro, Rita & Cortez (2014), UCI Bank Marketing, CC BY 4.0."
-INTEGER, RATE, DECIMAL = "n#,##0;-#,##0", "p0.0%", "n#,##0.0;-#,##0.0"
-TWO_DECIMALS = "n#,##0.00;-#,##0.00"
-
-# A filter shared by several charts needs a field name no other file filters on. Otherwise Tableau
-# saves one filter across all those files, and on Tableau Public it then moves only one chart.
-RENAMED = {"campaign_monthly": {"year": "campaign_year"},
-           "response_segments": {"year": "segment_year"}}
-# Filters that move every chart built from the same file: (file, field) -> Tableau's group number.
-SHARED_FILTERS = {("campaign_monthly", "campaign_year"): 11, ("campaign_monthly", "history"): 12,
-                  ("campaign_monthly", "channel"): 13, ("response_segments", "segment_year"): 14,
-                  ("call_list_plan", "list_called"): 15}
-
-DIMENSIONS = {"year", "campaign_year", "segment_year", "list_called", "step", "history", "channel", "segment_type", "segment", "call_number",
-              "comparison", "still_clear", "approach", "period", "share_called", "recall",
-              "precision", "mean_predicted", "actual_rate", "bin"}
-CONTINUOUS = {"share_called", "recall", "precision", "mean_predicted", "actual_rate"}
-CAPTIONS = {"campaign_year": "Year", "segment_year": "Year",
-            "list_called": "Share of the list we can call", "mean_predicted": "Predicted response", "actual_rate": "Actual response",
-            "recall": "Share of subscribers found", "share_called": "Share of list called",
-            "precision": "Response among those called", "step": "Tenth of the list (1 = call first)",
-            "call_number": "Call number", "month_odds_ratio": "Odds ratio",
-            "day_ci_low": "95% interval, low", "day_ci_high": "95% interval, high",
-            "still_clear": "Is the difference clear?"}
-FORMATS = {**dict.fromkeys(["recall", "share_called", "precision"], "p0%"),
-           **dict.fromkeys(["record_share", "subscription_share"], "p0%"),
-           **dict.fromkeys(["people_called", "subscribers_reached", "subscribers_missed",
-                            "extra_vs_random"], INTEGER),
-           "calls_per_subscription": DECIMAL,
-           **dict.fromkeys(["mean_predicted", "actual_rate"], "p0%"),
-           **dict.fromkeys(["calls", "subscriptions", "records"], INTEGER),
-           **dict.fromkeys(["lift", "month_odds_ratio", "day_ci_low", "day_ci_high"], TWO_DECIMALS)}
-
-# Calculated fields per data file: name -> (caption, formula, format).
-CALCULATIONS = {
-    "campaign_monthly": {
-        "rate": ("Response rate", "SUM([subscriptions]) / SUM([records])", RATE),
-        "cps": ("Calls per subscription", "SUM([calls]) / SUM([subscriptions])", DECIMAL)},
-    "response_segments": {
-        "cps": ("Calls per subscription", "SUM([calls]) / SUM([subscriptions])", DECIMAL),
-        "index": ("Actual ÷ expected subscriptions",
-                  "SUM([subscriptions]) / SUM([expected_subscriptions])", TWO_DECIMALS)},
-    "repeat_calls": {
-        "per100": ("Yes per 100 calls", "100 * SUM([subscriptions]) / SUM([calls])", DECIMAL)},
-}
-COLORS = {
-    "history": {"Recent subscriber": BLUE, "New person": ORANGE, "Past refusal": GREEN},
-    "approach": {"Simple rule": ORANGE, "Model": BLUE, "Random order": GRAY},
-    "still_clear": {"Clear": BLUE, "Not clear": GRAY}}
-PREFIX = {"None": "none", "Sum": "sum", "Avg": "avg", "User": "usr", "Month-Trunc": "tmn"}
+OUTPUT = base.ROOT / "tableau/bank_marketing_story.twbx"
+WIDTH, HEIGHT, LEFT, RIGHT = 1280, 850, 46, 1234  # page size and side margins, in pixels
+FONT = "Arial"
+HEADLINE, BIG, NUMBER, TEXT, LABEL, FOOTNOTE = 23, 34, 22, 12, 11, 9  # text sizes, in points
 
 
-def q(text) -> str:
-    return quoteattr(str(text))
+@dataclass(frozen=True)
+class Theme:
+    """Orange marks what the headline is about, ink is the comparison and the greys are context."""
+
+    name: str
+    page: str
+    ink: str
+    muted: str
+    rule: str
+    panel: str
+    accent: str
+    grey: str
+    contacts: str
+    calls: str
+    empty: str
+
+    @property
+    def suffix(self) -> str:
+        return " (dark)" if self.name == "dark" else ""
 
 
-class Source:
-    """One CSV file as a Tableau data source."""
+LIGHT = Theme("light", "#ffffff", "#1c1c1c", "#5c5c5c", "#d9d9d9", "#f6f5f3", "#c2410c", "#a3a3a3", "#b9b9b9", "#858585", "#e9e9e9")
+DARK = Theme("dark", "#15191b", "#f1f3f3", "#aab2b5", "#3a4144", "#1f2527", "#f0723c", "#697276", "#697276", "#9aa4a8", "#30373a")
+THEMES = (LIGHT, DARK)
 
-    def __init__(self, name: str):
-        self.name, self.id = name, f"federated.{name}"
-        self.frame = pd.read_csv(EXPORTS / f"{name}.csv").rename(
-            columns=RENAMED.get(name, {}))
-        self.calculations = CALCULATIONS.get(name, {})
+# Plain names for new readers, in calling order.
+GROUPS = {"Recent subscriber": "Said yes recently", "New person": "New people", "Past refusal": "Said no before"}
+ORDERS = {"Simple rule": "Suggested order", "Model": "Predictive model", "Random order": "Random order"}
+YEARS = {2008: "2008 from May", 2009: "2009", 2010: "2010 to November"}
+COMPARISONS = {"Recent subscribers vs new people": "Said yes recently vs new people",
+               "Mobile vs landline": "Mobile vs landline", "Age 65+ vs other ages": "Age 65+ vs other ages",
+               "Students vs other jobs": "Students vs other jobs",
+               "Past refusals vs new people": "Said no before vs new people"}
+SUBSCRIBERS = 3034  # in the test months; checked against the results in tests/test_workbook.py
+MONTHLY_MINIMUM = 100  # months with fewer contacts than this have no success rate
 
-    def datatype(self, column: str) -> str:
-        if column == "period":
-            return "date"
-        kind = self.frame[column].dtype.kind
-        return {"i": "integer", "f": "real"}.get(kind, "string")
-
-    def column(self, name: str) -> str:
-        if name in self.calculations:
-            caption, formula, number = self.calculations[name]
-            return (f"<column caption={q(caption)} datatype='real' default-format={q(number)} "
-                    f"name='[Calculation_{name}]' role='measure' type='quantitative'>"
-                    f"<calculation class='tableau' formula={q(formula)} /></column>")
-        kind = self.datatype(name)
-        dimension = name in DIMENSIONS
-        scale = ("quantitative" if not dimension or name in CONTINUOUS
-                 else "nominal" if kind == "string" else "ordinal")
-        caption = CAPTIONS.get(name, name.replace("_", " ").capitalize())
-        number = f" default-format={q(FORMATS[name])}" if name in FORMATS else ""
-        return (f"<column caption={q(caption)} datatype='{kind}'{number} name='[{name}]' "
-                f"role='{'dimension' if dimension else 'measure'}' type='{scale}' />")
-
-    def instance(self, name: str, how: str) -> tuple[str, str]:
-        """Field as used on a shelf: (its name, its XML)."""
-        if how == "User":
-            full, scale = f"Calculation_{name}", "quantitative"
-        elif how == "None" and name not in CONTINUOUS:
-            full, scale = name, "nominal" if self.datatype(name) == "string" else "ordinal"
-        else:
-            full, scale = name, "quantitative"
-        short = f"[{PREFIX[how]}:{full}:{scale[0]}k]"
-        return short, (f"<column-instance column='[{full}]' derivation='{how}' name='{short}' "
-                       f"pivot='key' type='{scale}' />")
-
-    def xml(self) -> str:
-        maps = "".join(
-            f"<encoding attr='color' field='{self.instance(c, 'None')[0]}' type='palette'>"
-            + "".join(f"<map to='{color}'><bucket>&quot;{value}&quot;</bucket></map>"
-                      for value, color in COLORS[c].items()) + "</encoding>"
-            for c in self.frame.columns if c in COLORS)
-        colored = [c for c in self.frame.columns if c in COLORS]
-        style = f"<style><style-rule element='mark'>{maps}</style-rule></style>" if maps else ""
-        return (
-            f"<datasource caption={q(self.name.replace('_', ' '))} inline='true' "
-            f"name='{self.id}' version='18.1'><connection class='federated'><named-connections>"
-            f"<named-connection caption='{self.name}' name='hyper.{self.name}'>"
-            f"<connection class='hyper' dbname='Data/exports/{self.name}.hyper' "
-            "default-settings='yes' schema='Extract' sslmode='' tablename='Extract' "
-            "username='tableau_internal_user' /></named-connection></named-connections>"
-            f"<relation connection='hyper.{self.name}' name='Extract' "
-            "table='[Extract].[Extract]' type='table' /></connection>"
-            "<aliases enabled='yes' />"
-            + "".join(self.column(c) for c in [*self.frame.columns, *self.calculations])
-            + "".join(self.instance(c, "None")[1] for c in colored) + style + "</datasource>")
+for theme in THEMES:  # Tableau stores one palette per field, so each theme colours by its own copy
+    base.COLORS[f"group_{theme.name}"] = dict(zip(GROUPS.values(), (theme.accent, theme.ink, theme.grey)))
+    base.COLORS[f"dot_{theme.name}"] = {**dict(zip(ORDERS.values(), (theme.accent, theme.ink, theme.grey))),
+                                        "Not found": theme.empty}
+    base.COLORS[f"range_{theme.name}"] = dict.fromkeys(COMPARISONS.values(), theme.ink)
 
 
-SOURCES = {name: Source(name) for name in (
-    "campaign_monthly", "response_segments", "repeat_calls", "same_month_odds",
-    "targeting_gains", "targeting_deciles", "calibration", "call_list_plan")}
+def read(name: str, folder: Path = base.EXPORTS) -> pd.DataFrame:
+    return pd.read_csv(folder / f"{name}.csv")
 
 
-def fixed_id(kind: str, name: str) -> str:
-    """A repeatable id for a sheet or its window, so page buttons know where to go."""
-    return "{" + str(uuid.uuid5(uuid.NAMESPACE_URL, f"{kind}/{name}")).upper() + "}"
+def themed(frame: pd.DataFrame, column: str, prefix: str) -> pd.DataFrame:
+    for theme in THEMES:
+        frame[f"{prefix}_{theme.name}"] = frame[column]
+    return frame
 
 
-class Sheet:
-    """One chart. Fields are (column, how) pairs."""
+def monthly() -> Source:
+    frame = read("campaign_monthly").rename(columns={"year": "campaign_year"})
+    frame["history"] = frame["history"].map(GROUPS)
+    frame["year_label"] = frame["campaign_year"].map(YEARS)
+    return Source("campaign_monthly", frame, {
+        "rate": ("Success rate", "SUM([subscriptions]) / SUM([records])", RATE),
+        "month_rate": ("Success rate this month", "SUM([subscriptions]) / SUM([records])", "p0%"),
+        "cps": ("Calls per subscription", "SUM([calls]) / SUM([subscriptions])", DECIMAL)})
 
-    def __init__(self, name, source, title="", rows=(), cols=(), mark="Bar", color=None,
-                 label=None, lod=(), tooltip=(), filters=None, shared=(), sort=None, line_at=None,
-                 paint=BLUE, big=False, ranges=None, template=None, axis=None,
-                 wide=None, markers=False):
-        self.__dict__.update({k: v for k, v in locals().items() if k != "self"})
-        self.data = SOURCES[source] if isinstance(source, str) else source
-        self.filters = filters or {}
 
-    def ref(self, field) -> str:
-        return f"[{self.data.id}].{self.data.instance(*field)[0]}"
+def groups() -> Source:
+    frame = read("response_segments").query("segment_type == 'Contact history'")
+    frame = frame.rename(columns={"year": "group_year"})[["segment", "group_year", "records", "calls", "subscriptions"]]
+    frame["group"] = frame.pop("segment").map(GROUPS)
+    frame["group_order"] = frame["group"].map({g: i for i, g in enumerate(GROUPS.values())})
+    return Source("groups", themed(frame, "group", "group"), {
+        "rate": ("Success rate", "SUM([subscriptions]) / SUM([records])", "p0%"),
+        "cps": ("Calls per subscription", "SUM([calls]) / SUM([subscriptions])", DECIMAL)})
+
+
+def repeats() -> Source:
+    frame = read("repeat_calls").query("year in (2009, 2010)")
+    frame = frame.groupby(["history", "call_number"], as_index=False)[["calls", "subscriptions"]].sum()
+    frame["group"] = frame.pop("history").map(GROUPS)
+    frame["call_number"] = frame["call_number"].map({"1": "1st", "2": "2nd", "3": "3rd", "4 or more": "4th+"})
+    # The two lower lines nearly touch, so only one of them carries numbers.
+    frame["shown"] = (100 * frame["subscriptions"] / frame["calls"]).where(frame["group"] != "Said no before")
+    return Source("repeats", themed(frame, "group", "group"), {
+        "per100": ("Yes per 100 calls", "100 * SUM([subscriptions]) / SUM([calls])", DECIMAL)})
+
+
+def odds() -> Source:
+    frame = read("same_month_odds").query("comparison in @COMPARISONS").rename(columns={"month_odds_ratio": "odds"})
+    frame["comparison"] = frame["comparison"].map(COMPARISONS)
+    frame = frame.sort_values("odds", ascending=False, ignore_index=True)
+    frame["row_order"] = frame.index
+    return Source("odds", frame[["comparison", "row_order", "odds", "day_ci_low", "day_ci_high"]])
+
+
+def odds_ranges(source: Source) -> Source:
+    """The two ends of each 95% range. Colouring by comparison keeps each line in its own row."""
+    ends = source.frame.melt(["comparison", "row_order"], ["day_ci_low", "day_ci_high"], "end", "bound")
+    return Source("odds_ranges", themed(ends.drop(columns="end"), "comparison", "range"))
+
+
+def dots() -> Source:
+    """A 10 by 10 grid for each order and list size: one dot is 1 of every 100 subscribers."""
+    rows = []
+    for plan in read("call_list_plan").itertuples():
+        found = round(100 * plan.subscribers_reached / SUBSCRIBERS)
+        rows += [{"list_called": plan.list_called, "order": ORDERS[plan.approach], "dot_row": dot // 10 + 1,
+                  "dot_column": dot % 10 + 1, "found": found, "reached": plan.subscribers_reached,
+                  "dot": ORDERS[plan.approach] if dot < found else "Not found"} for dot in range(100)]
+    return Source("dots", themed(pd.DataFrame(rows), "dot", "dot"))
+
+
+def tenths() -> Source:
+    frame = read("list_slices", base.ROOT / "docs/results")
+    names = ["1st", "2nd", "3rd", *(f"{i}th" for i in range(4, 11))]
+    return Source("tenths", pd.DataFrame({"tenth": names, "row_order": range(10), "calls_each": frame["calls_per_subscription"]}))
+
+
+ODDS = odds()
+SOURCES = {source.name: source for source in (monthly(), groups(), repeats(), ODDS, odds_ranges(ODDS), dots(), tenths())}
+RANDOM_CALLS = read("call_list_plan").query("approach == 'Random order'")["calls_per_subscription"].iloc[0]
+YEAR, MONTH = ("year_label", "None"), ("period", "Month-Trunc")
+GROUP, CALL, TENTH = ("group", "None"), ("call_number", "None"), ("tenth", "None")
+
+
+class Sheet(base.Sheet):
+    """A chart with no boxes, gridlines or value axes: its labels carry the numbers."""
+
+    def __init__(self, theme, name, source, hide=(), size=None, text=TEXT, suffix="", peaks=None,
+                 minimum=None, scales=(), dash=False, **options):
+        self.theme, self.hide, self.size, self.text, self.suffix = theme, hide, size, text, suffix
+        self.peaks, self.minimum, self.scales, self.dash = peaks, minimum, scales, dash
+        super().__init__(name + theme.suffix, SOURCES[source], **options)
 
     def filter_xml(self) -> str:
-        parts = []
-        for column in self.shared:
-            level = self.data.instance(column, "None")[0]
-            parts.append(
-                f"<filter class='categorical' column='[{self.data.id}].{level}' "
-                f"filter-group='{SHARED_FILTERS[self.data.name, column]}'><groupfilter function='level-members' level='{level}' "
-                "user:ui-enumeration='all' user:ui-marker='enumerate' /></filter>")
-        for column, values in self.filters.items():
-            level = self.data.instance(column, "None")[0]
-            members = [
-                f"<groupfilter function='member' level='{level}' "
-                f"member={q(f'\"{v}\"' if isinstance(v, str) else v)} />" for v in values]
-            body = members[0] if len(members) == 1 else (
-                "<groupfilter function='union' user:ui-domain='database' "
-                "user:ui-enumeration='inclusive' user:ui-marker='enumerate'>"
-                + "".join(members) + "</groupfilter>")
-            group = SHARED_FILTERS.get((self.data.name, column))
-            group = f" filter-group='{group}'" if group else ""
-            parts.append(f"<filter class='categorical' column='[{self.data.id}].{level}'{group}>"
-                         f"{body}</filter>")
-        return "".join(parts)
+        xml = super().filter_xml()
+        if self.minimum:
+            field, low = self.minimum
+            xml += (f"<filter class='quantitative' column='{self.ref(field)}' included-values='in-range'>"
+                    f"<min>{low}</min></filter>")
+        return xml
 
     def xml(self) -> str:
-        filtered = [*self.shared, *self.filters]
-        fields = {*self.rows, *self.cols, *self.lod, *self.tooltip, *((c, "None") for c in filtered),
-                  *(f for f, _ in self.template or ())}
-        fields |= {f for f in (self.color, self.label, self.sort and self.sort[0],
-                               self.sort and self.sort[1]) if f}
-        needed = {f[0] for f in fields}
-        if any(how == "User" for _, how in fields):  # calculations need their inputs declared
-            needed |= {c for c in self.data.frame.columns
-                       if any(f"[{c}]" in self.data.calculations[n][1]
-                              for n, how in fields if how == "User")}
-        order = [c for c in [*self.data.frame.columns, *self.data.calculations] if c in needed]
-        dependencies = ("".join(self.data.column(c) for c in order)
-                        + "".join(sorted(self.data.instance(*f)[1] for f in fields)))
-        sort = (f"<sort class='computed' column='{self.ref(self.sort[0])}' "
-                f"direction='{self.sort[2]}' using='{self.ref(self.sort[1])}' />"
-                if self.sort else "")
-        slices = "".join(f"<column>{self.ref((c, 'None'))}</column>" for c in filtered)
-        slices = f"<slices>{slices}</slices>" if slices else ""
-        encodings = "".join(
-            f"<{tag} column='{self.ref(field)}' />"
-            for tag, field in [("color", self.color), ("text", self.label),
-                               *(("text", f) for f, _ in self.template or ()),
-                               *(("lod", f) for f in self.lod),
-                               *(("tooltip", f) for f in self.tooltip)] if field)
-        line = ""
+        t = self.theme
+
+        def rule(element, *formats) -> str:
+            return f"<style-rule element='{element}'>" + "".join(f"<format {f} />" for f in formats) + "</style-rule>"
+
+        rules = rule("table", "attr='background-color' value='#00000000'") + rule("worksheet", f"attr='color' value='{t.ink}'")
+        rules += "".join(rule(e, *(f"attr='line-visibility' scope='{s}' value='off'" for s in ("rows", "cols")))
+                         for e in ("table-div", "header-div"))
+        rules += "".join(rule(e, "attr='line-visibility' value='off'") for e in ("gridline", "zeroline"))
+        rules += rule("worksheet", "attr='display-field-labels' scope='cols' value='false'")
+        if self.mark == "Text":
+            rules += rule("cell", "attr='text-align' value='left'", f"attr='vertical-align' value='{'center' if self.rows else 'top'}'")
+        for field, scope in self.hide:
+            discrete = self.data.instance(*field)[0].endswith(("ok]", "nk]"))
+            rules += (rule("label", f"attr='display' field='{self.ref(field)}' value='false'") if discrete else
+                      rule("axis", f"attr='display' class='0' field='{self.ref(field)}' scope='{scope}' value='false'"))
+        rules += "".join(rule(e, "attr='band-color' scope='rows' value='#00000000'") for e in ("pane", "header"))
+        rules += rule("axis", f"attr='stroke-color' value='{t.rule}'", "attr='tick-color' value='#00000000'")
+        for field in self.cols:
+            if (field, "cols") not in self.hide:
+                rules += rule("label", f"attr='color' field='{self.ref(field)}' value='{t.muted}'",
+                              f"attr='font-size' field='{self.ref(field)}' value='{FOOTNOTE}'")
         if self.line_at is not None:
-            axis = self.ref(next(f for f in (*self.rows, *self.cols) if f[1] in ("User", "Avg", "Sum")))
-            line = (f"<reference-line axis-column='{axis}' enable-instant-analytics='true' formula='constant' id='refline0' "
-                    f"label-type='none' scope='per-table' value='{self.line_at}' "
-                    f"value-column='{axis}' z-order='1' />")
-        if self.template:  # several numbers in one cell, one per line
-            lines = "&#10;".join(f"&lt;{self.ref(f)}&gt; {words}" for f, words in self.template)
-            custom = (f"<customized-label><formatted-text><run fontcolor='{INK}' fontsize='9'>"
-                      f"{lines}</run></formatted-text></customized-label>")
-        big = (f"<customized-label><formatted-text><run bold='true' fontcolor='{INK}' "
-               f"fontsize='26'>&lt;{self.ref(self.label)}&gt;</run></formatted-text>"
-               "</customized-label>") if self.big else custom if self.template else ""
-        paint = "" if self.color else f"<format attr='mark-color' value='{self.paint}' />"
-        labels = ("<format attr='mark-labels-show' value='true' />"
-                  "<format attr='mark-labels-cull' value='true' />") if self.label or self.template else ""
-        if self.markers:
-            labels += "<format attr='mark-markers-mode' value='all' />"
-        ranges = "".join(
-            f"<encoding attr='space' class='0' field='{self.ref(f)}' field-type='quantitative' "
-            f"max='{high}' min='{low}' range-type='fixed' scope='{scope}' type='space' />"
-            for f, scope, low, high in self.ranges or ())
-        for field, scope, title in self.axis or ():
-            ranges += (f"<format attr='title' class='0' field='{self.ref(field)}' scope='{scope}' "
-                       f"value={q(title)} />")
-        rules = f"<style-rule element='axis'>{ranges}</style-rule>" if ranges else ""
-        if self.wide:
-            rules += (f"<style-rule element='header'><format attr='width' "
-                      f"field='{self.ref(self.wide[0])}' value='{self.wide[1]}' /></style-rule>")
-        rules += "".join(
-            f"<style-rule element='worksheet'><format attr='display-field-labels' scope='{scope}' "
-            "value='false' /></style-rule>" for scope in ("rows",))
-        style = f"<style>{rules}</style>"
-
-        def shelf(items) -> str:
-            names = [self.ref(f) for f in items]
-            return names[0] if len(names) == 1 else f"({' / '.join(names)})" if names else ""
-
-        return (
-            f"<worksheet name={q(self.name)}><layout-options><title><formatted-text>"
-            f"<run bold='true' fontcolor='{INK}' fontsize='11'>{self.title.replace('&', '&amp;')}</run>"
-            "</formatted-text></title></layout-options><table><view><datasources>"
-            f"<datasource caption={q(self.data.name.replace('_', ' '))} name='{self.data.id}' />"
-            f"</datasources><datasource-dependencies datasource='{self.data.id}'>{dependencies}"
-            f"</datasource-dependencies>{self.filter_xml()}{sort}{slices}"
-            f"<aggregation value='true' /></view>{style}<panes><pane><view>"
-            f"<breakdown value='auto' /></view><mark class='{self.mark}' />"
-            f"<encodings>{encodings}</encodings>{line}{big}<style><style-rule element='mark'>"
-            f"{labels}{paint}</style-rule></style></pane></panes>"
-            f"<rows>{shelf(self.rows)}</rows><cols>{shelf(self.cols)}</cols></table>"
-            f"<simple-id uuid='{fixed_id('sheet', self.name)}' /></worksheet>")
+            rules += rule("refline", f"attr='stroke-color' id='refline0' value='{t.muted if self.dash else t.ink}'",
+                          "attr='stroke-size' id='refline0' value='1'",
+                          f"attr='line-pattern-only' id='refline0' value='{'dashed' if self.dash else 'solid'}'")
+        for field, scope, low, high, kind in self.scales:
+            log_scale = " scale='log'" if kind == "log" else ""
+            rules += (f"<style-rule element='axis'><encoding attr='space' class='0' field='{self.ref(field)}' "
+                      f"field-type='quantitative' max='{high}' min='{low}' range-type='fixed'{log_scale} scope='{scope}' "
+                      "type='space' /></style-rule>")
+        xml = super().xml().replace("</style><panes>", rules + "</style><panes>")
+        if self.minimum:  # the measure filter needs its field declared
+            instance = self.data.instance(*self.minimum[0])[1]
+            if instance not in xml:
+                xml = xml.replace("</datasource-dependencies>", instance + "</datasource-dependencies>", 1)
+        xml = xml.replace(f"<run bold='true' fontcolor='{base.INK}' fontsize='26'>",
+                          f"<run fontname='{FONT}' bold='true' fontcolor='{t.ink}' fontsize='{self.text}'>")
+        if self.suffix:
+            xml = xml.replace("&gt;</run>", f"&gt; {self.suffix}</run>")
+        marks = f"<format attr='size' value='{self.size}' />" if self.size else ""
+        if self.mark == "Bar":  # an outline in the page colour keeps neighbouring bars apart
+            marks += f"<format attr='has-stroke' value='true' /><format attr='stroke-color' value='{t.page}' />"
+        if self.peaks:  # name only the highest month, or the highest and lowest
+            marks += ("<format attr='mark-labels-mode' value='range' />"
+                      f"<format attr='mark-labels-range-min' value='{str(self.peaks == 'both').lower()}' />"
+                      "<format attr='mark-labels-range-max' value='true' /><format attr='mark-labels-range-scope' value='table' />"
+                      f"<format attr='mark-labels-range-field' value='{self.ref(self.label)}' />")
+        xml = xml.replace("<format attr='mark-labels-cull' value='true' />", "<format attr='mark-labels-cull' value='false' />")
+        above = rule("cell", "attr='text-align' value='center'", "attr='vertical-align' value='top'") if self.mark == "Line" else (
+            rule("cell", "attr='text-align' value='right'", "attr='vertical-align' value='center'") if self.mark == "Circle" and self.label else "")
+        return xml.replace("</style-rule></style></pane>", marks + "</style-rule>" + above + rule(
+            "datalabel", "attr='font-weight' value='bold'", f"attr='color' value='{t.ink}'",
+            f"attr='font-size' value='{LABEL}'", "attr='color-mode' value='user'") + "</style></pane>")
 
 
-SHARED = ("campaign_year", "history", "channel")
-MONTH = ("period", "Month-Trunc")
+SHARED = ("history", "channel")
+# Heading, what it means, field, colour name, left edge in pixels.
+MEASURES = [("Contacts", "one can take several calls", ("records", "Sum"), "contacts", 135),
+            ("Subscriptions", "yes to a term deposit", ("subscriptions", "Sum"), "accent", 325),
+            ("Success rate", "subscriptions ÷ contacts", ("rate", "User"), "ink", 515),
+            ("Calls made", "all calls to those contacts", ("calls", "Sum"), "calls", 705),
+            ("Calls per subscription", "calls ÷ subscriptions", ("cps", "User"), "calls", 895)]
+GROUP_COLUMNS = [("Contacts", "one can take several calls", ("records", "Sum"), 330),
+                 ("Subscriptions", "yes to a term deposit", ("subscriptions", "Sum"), 530),
+                 ("Calls per subscription", "calls ÷ subscriptions", ("cps", "User"), 1060)]
 
 
-def kpi(name: str, field: tuple[str, str]) -> Sheet:
-    return Sheet(name, "campaign_monthly", name, mark="Text", label=field, shared=SHARED, big=True)
+# The month charts run from April 2008 to December 2010, so the year marks can be placed exactly.
+FIRST, LAST = pd.Timestamp("2008-04-15"), pd.Timestamp("2010-12-01")
+MONTHS = (MONTH, "cols", f"#{FIRST:%Y-%m-%d}#", f"#{LAST:%Y-%m-%d}#", "")
+ODDS_LOW, ODDS_HIGH = 0.42, 9
 
 
-def monthly(name: str, field: tuple[str, str], mark: str, paint: str) -> Sheet:
-    # The line restarts each year and shows its points, so months with no records stay visible.
-    line = mark == "Line"
-    return Sheet(name, "campaign_monthly", name, rows=[field], cols=[MONTH], mark=mark,
-                 shared=SHARED, paint=paint, lod=[("campaign_year", "None")] if line else (), markers=line,
-                 axis=[(MONTH, "cols", "")])
+def sheets(t: Theme) -> list[Sheet]:
+    result = []
+    for name, _, field, paint, _ in MEASURES:
+        result += [Sheet(t, f"{name}, all years", "campaign_monthly", mark="Text", label=field, big=True,
+                         shared=SHARED, text=NUMBER),
+                   Sheet(t, f"{name} by year", "campaign_monthly", rows=[YEAR], cols=[field], label=field, shared=SHARED,
+                         paint=getattr(t, paint), hide=[(field, "cols"), (YEAR, "rows")], size=0.72)]
+    result += [
+        Sheet(t, "Success rate by month", "campaign_monthly", rows=[("month_rate", "User")], cols=[MONTH], mark="Line",
+              label=("month_rate", "User"), lod=[("campaign_year", "None")], markers=True, shared=SHARED, paint=t.ink,
+              hide=[(("month_rate", "User"), "rows"), (MONTH, "cols")], peaks="both",
+              minimum=(("records", "Sum"), MONTHLY_MINIMUM), scales=[MONTHS, (("month_rate", "User"), "rows", 0, 0.68, "")]),
+        Sheet(t, "Subscriptions by month", "campaign_monthly", rows=[("subscriptions", "Sum")], cols=[MONTH],
+              label=("subscriptions", "Sum"), shared=SHARED, paint=t.accent, scales=[MONTHS], size=0.75,
+              hide=[(("subscriptions", "Sum"), "rows"), (MONTH, "cols")], peaks="top")]
+    by_group = {"rows": [GROUP], "sort": (GROUP, ("group_order", "Avg"), "ASC"), "filters": {"group_year": [2010]}}
+    result += [Sheet(t, f"{name} by group", "groups", mark="Text", label=field, big=True, text=16, hide=[(GROUP, "rows")],
+                     **by_group) for name, _, field, _ in GROUP_COLUMNS]
+    in_order = {"rows": [("comparison", "None")], "sort": (("comparison", "None"), ("row_order", "Avg"), "ASC")}
+    result += [
+        Sheet(t, "Success rate by group", "groups", mark="Text", label=("rate", "User"), big=True, text=15,
+              hide=[(GROUP, "rows")], **by_group),
+        Sheet(t, "Success rate bars", "groups", cols=[("rate", "User")], color=(f"group_{t.name}", "None"), size=0.65,
+              hide=[(GROUP, "rows"), (("rate", "User"), "cols")], scales=[(("rate", "User"), "cols", 0, 1, "")], **by_group),
+        Sheet(t, "Repeat calls by group", "repeats", rows=[("per100", "User")], cols=[CALL], mark="Line", markers=True,
+              color=(f"group_{t.name}", "None"), label=("shown", "Sum"), hide=[(("per100", "User"), "rows")],
+              scales=[(("per100", "User"), "rows", 0, 48, "")]),
+        Sheet(t, "Odds by comparison", "odds", cols=[("odds", "Avg")], mark="Circle", label=("odds", "Avg"),
+              tooltip=[("day_ci_low", "Avg"), ("day_ci_high", "Avg")], paint=t.ink,
+              hide=[(("odds", "Avg"), "cols"), (("comparison", "None"), "rows")],
+              scales=[(("odds", "Avg"), "cols", ODDS_LOW, ODDS_HIGH, "log")], **in_order),
+        Sheet(t, "Odds ranges", "odds_ranges", cols=[("bound", "None")], mark="Line", size=0.5,
+              color=(f"range_{t.name}", "None"),
+              hide=[(("bound", "None"), "cols"), (("comparison", "None"), "rows")],
+              scales=[(("bound", "None"), "cols", ODDS_LOW, ODDS_HIGH, "log")], **in_order),
+        Sheet(t, "Calls per subscription by tenth", "tenths", rows=[("calls_each", "Sum")], cols=[TENTH], mark="Line",
+              markers=True, label=("calls_each", "Sum"), paint=t.accent, line_at=RANDOM_CALLS, dash=True,
+              sort=(TENTH, ("row_order", "Avg"), "ASC"),
+              hide=[(("calls_each", "Sum"), "rows")], scales=[(("calls_each", "Sum"), "rows", 0, 15, "")])]
+    for order in ORDERS.values():
+        only = {"order": [order], "list_called": ["30%"]}
+        row, column = ("dot_row", "None"), ("dot_column", "None")
+        result += [
+            Sheet(t, f"{order}, dots", "dots", rows=[row], cols=[column], mark="Circle", color=(f"dot_{t.name}", "None"),
+                  hide=[(row, "rows"), (column, "cols")], filters=only, size=1.6),
+            Sheet(t, f"{order}, per 100", "dots", mark="Text", label=("found", "Avg"), big=True, text=BIG, filters=only),
+            Sheet(t, f"{order}, count", "dots", mark="Text", label=("reached", "Avg"), big=True, text=10,
+                  suffix=f"of {SUBSCRIBERS:,}", filters=only)]
+    return result
 
 
-def by_history(name: str, field: tuple[str, str], paint: str) -> Sheet:
-    return Sheet(name, "response_segments", name, rows=[("segment", "None")], cols=[field], label=field,
-                 filters={"segment_type": ["Contact history"], "segment_year": [2010]}, paint=paint,
-                 sort=(("segment", "None"), ("cps", "User"), "ASC"), axis=[(field, "cols", "")])
-
-
-def plan_number(name: str, column: str, title: str = "") -> Sheet:
-    """A headline number for the simple rule at the chosen list size."""
-    return Sheet(name, "call_list_plan", title or name, mark="Text", label=(column, "Sum"), big=True,
-                 filters={"approach": ["Simple rule"], "list_called": ["30%"]})
-
-
-ORDER = ["Simple rule", "Model", "Random order"]
-PLAN = SOURCES["call_list_plan"].frame
-RANDOM_CALLS = PLAN.loc[PLAN["approach"] == "Random order", "calls_per_subscription"].iloc[0]
-SHEETS = [
-    kpi("Calls made", ("calls", "Sum")), kpi("Subscriptions won", ("subscriptions", "Sum")),
-    kpi("Response rate", ("rate", "User")), kpi("Calls per subscription", ("cps", "User")),
-    Sheet("By year", "campaign_monthly", "By year", rows=[("campaign_year", "None")], mark="Text",
-          shared=SHARED, template=[(("calls", "Sum"), "calls"),
-                                   (("subscriptions", "Sum"), "subscribed"),
-                                   (("rate", "User"), "response"),
-                                   (("cps", "User"), "calls each")],
-          wide=(("campaign_year", "None"), 42)),
-    monthly("Calls by month", ("calls", "Sum"), "Bar", GRAY),
-    monthly("Subscriptions by month", ("subscriptions", "Sum"), "Bar", BLUE),
-    monthly("Response rate by month", ("rate", "User"), "Line", ORANGE),
-    Sheet("Same-month odds", "same_month_odds", "Who says yes more often, same month (1 = no difference)",
-          rows=[("comparison", "None")], cols=[("month_odds_ratio", "Avg")], mark="Circle",
-          color=("still_clear", "None"), label=("month_odds_ratio", "Avg"),
-          tooltip=[("day_ci_low", "Avg"), ("day_ci_high", "Avg")],
-          sort=(("comparison", "None"), ("month_odds_ratio", "Avg"), "DESC"), line_at=1,
-          axis=[(("month_odds_ratio", "Avg"), "cols", "Odds ratio")], wide=(("comparison", "None"), 235)),
-    by_history("Share of contacts", ("record_share", "Sum"), GRAY),
-    by_history("Share of subscriptions", ("subscription_share", "Sum"), BLUE),
-    by_history("Calls needed per subscription", ("cps", "User"), BLUE),
-    Sheet("Repeat calls", "repeat_calls", "Yes per 100 calls, by call number (2009–2010)",
-          rows=[("per100", "User")], cols=[("call_number", "None")], mark="Line",
-          color=("history", "None"), label=("per100", "User"), filters={"year": [2009, 2010]}),
-    plan_number("Contacts called", "people_called"),
-    plan_number("Subscribers reached", "subscribers_reached"),
-    plan_number("Subscribers missed", "subscribers_missed"),
-    plan_number("More than random order", "extra_vs_random"),
-    plan_number("Calls per yes", "calls_per_subscription",
-                f"Calls per yes (random: {RANDOM_CALLS:.1f})"),
-    Sheet("Reached by each order", "call_list_plan", "Subscribers reached by calling the same number of contacts",
-          rows=[("approach", "None")], cols=[("subscribers_reached", "Sum")],
-          color=("approach", "None"), label=("subscribers_reached", "Sum"),
-          filters={"list_called": ["30%"]}, axis=[(("subscribers_reached", "Sum"), "cols", "Subscribers reached")],
-          sort=(("approach", "None"), ("subscribers_reached", "Sum"), "DESC")),
-    Sheet("Subscribers found", "targeting_gains", "Subscribers found as more of the list is called",
-          rows=[("recall", "None")], cols=[("share_called", "None")], mark="Line",
-          color=("approach", "None"), filters={"approach": ORDER}),
-    Sheet("Lift by tenth", "targeting_deciles", "Lift by tenth of the list (1 = average)",
-          rows=[("lift", "Sum")], cols=[("step", "None")], label=("lift", "Sum"),
-          color=("approach", "None"), filters={"approach": ["Simple rule"]}, line_at=1),
-    Sheet("Forecast check", "calibration", "Actual response was far above the model's forecast",
-          rows=[("actual_rate", "None")], cols=[("mean_predicted", "None")], mark="Circle",
-          ranges=[(("actual_rate", "None"), "rows", 0, 0.6),
-                  (("mean_predicted", "None"), "cols", 0, 0.6)]),
-]
+SHEETS = [sheet for theme in THEMES for sheet in sheets(theme)]
 BY_NAME = {sheet.name: sheet for sheet in SHEETS}
 
 
 class Page:
-    """A dashboard: title, caption, then charts and controls placed in percent."""
+    """One dashboard in one theme. Everything is placed in pixels."""
 
-    def __init__(self, name, title, caption, charts, controls=(), notes=None):
-        self.name, self.title, self.caption = name, title, caption
-        self.charts, self.controls, self.notes = charts, controls, notes
+    def __init__(self, title: str, theme: Theme):
+        self.title, self.t, self.name = title, theme, title + theme.suffix
+        self.zones, self.charts, self.controls = [], [], []
+
+    def place(self, x, y, w, h, attributes, body=""):
+        self.zones.append(f"<zone h='{round(h * 100000 / HEIGHT)}' id='{len(self.zones) + 3}' w='{round(w * 100000 / WIDTH)}' "
+                          f"x='{round(x * 100000 / WIDTH)}' y='{round(y * 100000 / HEIGHT)}' {attributes}>{body}</zone>")
+
+    def text(self, x, y, w, h, *runs, center=False):
+        """Runs are (words, size, colour, bold)."""
+        align = " fontalignment='1'" if center else ""
+        body = "".join(f"<run fontname='{FONT}' bold='{str(bold).lower()}' fontcolor='{color}' fontsize='{size}'{align}>"
+                       f"{words.replace('&', '&amp;').replace(chr(10), '&#10;')}</run>" for words, size, color, bold in runs)
+        self.place(x, y, w, h, "type='text'", f"<formatted-text>{body}</formatted-text>")
+
+    def titled(self, x, y, w, title, detail, size=TEXT):
+        self.text(x, y, w, 44, (f"{title}\n", size, self.t.ink, True), (detail, FOOTNOTE, self.t.muted, False))
+
+    def block(self, x, y, w, h, color):
+        self.place(x, y, w, h, "type='empty'", f"<zone-style><format attr='background-color' value='{color}' />"
+                   "<format attr='margin' value='0' /></zone-style>")
+
+    def rule(self, y):
+        self.block(LEFT, y, RIGHT - LEFT, 1, self.t.rule)
+
+    def advice(self, x, y, h, lines, then=""):
+        self.block(x, y, RIGHT - x, h, self.t.panel)
+        self.block(x, y, 4, h, self.t.ink)
+        ink = self.t.ink
+        # Tableau drops runs that are only blank space, so each gap belongs to the words after it.
+        runs = [("What to do", TEXT, ink, True)]
+        runs += [("\n\n" + line, LABEL, ink, False) for line in lines]
+        if then:
+            runs += [("\n\nNext: ", LABEL, ink, True), (then, LABEL, ink, False)]
+        self.text(x + 12, y + 6, RIGHT - x - 16, h - 10, *runs)
+
+    def chart(self, name, x, y, w, h):
+        self.charts.append(name + self.t.suffix)
+        self.place(x, y, w, h, f"name={q(name + self.t.suffix)} show-title='false'",
+                   "<zone-style><format attr='margin' value='0' /><format attr='padding' value='0' />"
+                   "<format attr='background-color' value='#00000000' /></zone-style>")
+
+    def dropdown(self, name, column, x, w, several):
+        sheet = BY_NAME[name + self.t.suffix]
+        self.controls.append((sheet, column))
+        mode = "mode='checkdropdown'" if several else "mode='dropdown' show-all='false'"
+        self.place(x, 12, w, 50, f"name={q(sheet.name)} param='{sheet.ref((column, 'None'))}' type='filter' {mode}")
+
+    def button(self, x, w, caption, target, color):
+        self.place(x, 26, w, 28, "type='dashboard-object'", (
+            f"<button action='tabdoc:goto-sheet window-id=&quot;{fixed_id('window', target)}&quot;' button-type='text'>"
+            f"<button-visual-state><caption>{caption}</caption><button-caption-font-style fontcolor='{color}' "
+            f"fontname='{FONT}' fontsize='10' /><format attr='background-color' value='{self.t.page}' />"
+            "</button-visual-state></button>"))
+
+    def top(self, question, headline, detail):
+        """Page links, the light and dark switch, then the finding. The headline's orange words name the orange marks."""
+        t, x = self.t, LEFT
+        for title, width in TITLES.items():  # Tableau Public shows hidden charts as tabs, so tabs stay off
+            if title == self.title:
+                self.text(x, 26, width, 28, (title, 10, t.ink, True), center=True)
+            else:
+                self.button(x, width, title, title + t.suffix, t.muted)
+            x += width + 14
+        other = LIGHT if t is DARK else DARK
+        self.text(556, 26, 80, 28, ("Dark mode", 10, t.muted, False))
+        self.place(634, 28, 42, 24, "type='dashboard-object'", (
+            f"<button action='tabdoc:goto-sheet window-id=&quot;{fixed_id('window', self.title + other.suffix)}&quot;' "
+            f"button-type='image'><button-visual-state><image-path>Image/switch_{t.name}.png</image-path>"
+            f"<tooltip-text>Switch to {other.name} mode</tooltip-text></button-visual-state></button>"))
+        self.text(LEFT, 62, 1000, 28, (question, LABEL, t.muted, False))
+        self.text(LEFT, 90, 1188, 46, *((words, HEADLINE, t.accent if marked else t.ink, True) for words, marked in headline))
+        self.text(LEFT, 136, 1188, 30, (detail, TEXT, t.muted, False))
+        self.rule(174)
+
+    def footnote(self, words):
+        self.text(LEFT, 788, 1188, 46, (f"{words} {base.SOURCE}", FOOTNOTE, self.t.muted, False))
 
     def xml(self) -> str:
-        zones, number = [], 2
-
-        def place(x, y, w, h, attributes, body=""):
-            nonlocal number
-            number += 1
-            zones.append(f"<zone h='{int(h * 1000)}' id='{number}' w='{int(w * 1000)}' "
-                         f"x='{int(x * 1000)}' y='{int(y * 1000)}' {attributes}>{body}</zone>")
-
-        def text(content, size, color, bold="false"):
-            return (f"<formatted-text><run bold='{bold}' fontcolor='{color}' fontsize='{size}'>"
-                    f"{content.replace('&', '&amp;')}</run></formatted-text>")
-
-        place(0, 0, 100, 6, "type='text'", text(self.title, 18, INK, "true"))
-        # Buttons to the other pages: Tableau Public shows hidden charts as tabs, so tabs stay off.
-        for position, page in enumerate(PAGES):
-            here = page is self
-            back, front = (INK, "#ffffff") if here else ("#e6e6e6", INK)
-            place(position * 18, 6, 17.5, 4, "type='dashboard-object'", (
-                f"<button action='tabdoc:goto-sheet window-id=&quot;{fixed_id('window', page.name)}&quot;' "
-                f"button-type='text'><button-visual-state><caption>{page.name}</caption>"
-                f"<button-caption-font-style fontcolor='{front}' fontsize='10' />"
-                f"<format attr='background-color' value='{back}' />"
-                "</button-visual-state></button>"))
-        for name, x, y, w, h in self.charts:
-            place(x, *self.below_buttons(y, h, w), f"name={q(name)} show-title='true'")
-        for kind, name, column, mode, x, y, w, h in self.controls:
-            sheet = BY_NAME[name]
-            mode = f" mode='{mode}' show-all='false'" if mode else ""
-            place(x, *self.below_buttons(y, h, w), f"name={q(name)} param='{sheet.ref((column, 'None'))}' type='{kind}'{mode}")
-        if self.notes:
-            heading, lines, *box = self.notes
-            x, y, w, h = box
-            place(x, *self.below_buttons(y, h, w), "type='text'", (
-                f"<formatted-text><run bold='true' fontcolor='{INK}' fontsize='13'>{heading}&#10;</run>"
-                f"<run fontcolor='{INK}' fontsize='10'>{'&#10;&#10;'.join(lines)}</run></formatted-text>"))
-        place(0, 92, 100, 8, "type='text'", text(f"{self.caption} {SOURCE}", 9, MUTED))
-        used = sorted({BY_NAME[c[0]].data.name for c in self.charts})
-        sources = "".join(f"<datasource caption={q(n.replace('_', ' '))} name='{SOURCES[n].id}' />"
-                          for n in used)
+        used = sorted({BY_NAME[c].data.name for c in self.charts})
+        listed = "".join(f"<datasource caption={q(n.replace('_', ' '))} name='{SOURCES[n].id}' />" for n in used)
         dependencies = ""
-        for source in used:
-            columns = sorted({c[2] for c in self.controls if BY_NAME[c[1]].data.name == source})
+        for name in used:
+            columns = sorted({c for sheet, c in self.controls if sheet.data.name == name})
             if columns:
-                data = SOURCES[source]
-                dependencies += (
-                    f"<datasource-dependencies datasource='{data.id}'>"
-                    + "".join(data.column(c) for c in columns)
-                    + "".join(data.instance(c, "None")[1] for c in columns)
-                    + "</datasource-dependencies>")
-        return (f"<dashboard name={q(self.name)}><style /><size maxheight='800' maxwidth='1200' "
-                f"minheight='800' minwidth='1200' /><datasources>{sources}</datasources>"
-                f"{dependencies}<zones><zone h='100000' id='2' type='layout-basic' w='100000' "
-                f"x='0' y='0'>{''.join(zones)}</zone></zones>"
+                data = SOURCES[name]
+                dependencies += (f"<datasource-dependencies datasource='{data.id}'>" + "".join(data.column(c) for c in columns)
+                                 + "".join(data.instance(c, "None")[1] for c in columns) + "</datasource-dependencies>")
+        style = (f"<style><style-rule element='table'><format attr='background-color' value='{self.t.page}' /></style-rule>"
+                 + "".join(f"<style-rule element='{e}'><format attr='color' value='{self.t.ink}' />"
+                           f"<format attr='font-size' value='{FOOTNOTE}' /></style-rule>"
+                           for e in ("quick-filter", "quick-filter-title")) + "</style>")
+        return (f"<dashboard name={q(self.name)}>{style}<size maxheight='{HEIGHT}' maxwidth='{WIDTH}' "
+                f"minheight='{HEIGHT}' minwidth='{WIDTH}' /><datasources>{listed}</datasources>{dependencies}"
+                # Zones beside the empty base layer float, so each keeps its exact place.
+                f"<zones><zone h='100000' id='2' type='layout-basic' w='100000' x='0' y='0' />{''.join(self.zones)}</zones>"
                 f"<simple-id uuid='{fixed_id('sheet', self.name)}' /></dashboard>")
 
-    @staticmethod
-    def below_buttons(y: float, h: float, w: float) -> tuple[float, float, float]:
-        """Squeeze the space from 7 to 92% into 10.5 to 92%, leaving room for the buttons."""
-        scale = (92 - 10.5) / (92 - 7)
-        return 10.5 + (y - 7) * scale, w, h * scale
-
     def window(self, first: bool) -> str:
-        views = "".join(f"<viewpoint name={q(c[0])}><zoom type='entire-view' /></viewpoint>"
-                        for c in self.charts)
-        return (f"<window class='dashboard'{' maximized=\"true\"' if first else ''} "
-                f"name={q(self.name)}><viewpoints>{views}</viewpoints><active id='-1' />"
-                f"<simple-id uuid='{fixed_id('window', self.name)}' /></window>")
+        views = "".join(f"<viewpoint name={q(c)}><zoom type='entire-view' /></viewpoint>" for c in self.charts)
+        return (f"<window class='dashboard'{' maximized=\"true\"' if first else ''} name={q(self.name)}><viewpoints>{views}"
+                f"</viewpoints><active id='-1' /><simple-id uuid='{fixed_id('window', self.name)}' /></window>")
 
 
-PAGES = [
-    Page("Executive Overview",
-         "Response soared, but 2010 won about half of 2009's subscriptions",
-         "Response rate = subscriptions ÷ contact records; one record can cover several calls. 2008 "
-         "starts in May and 2010 ends in November. There are no records for September 2008, January "
-         "and February 2009, or January and February 2010.",
-         [("Calls made", 0, 7, 21, 14), ("Subscriptions won", 21, 7, 21, 14),
-          ("Response rate", 42, 7, 21, 14), ("Calls per subscription", 63, 7, 21, 14),
-          ("Calls by month", 0, 21, 84, 24), ("Subscriptions by month", 0, 45, 84, 23),
-          ("Response rate by month", 0, 68, 84, 24), ("By year", 84, 55, 16, 37)],
-         [("filter", "Calls by month", "campaign_year", "", 84, 7, 16, 18),
-          ("filter", "Calls by month", "history", "", 84, 25, 16, 18),
-          ("filter", "Calls by month", "channel", "", 84, 41, 16, 14)]),
-    Page("Response Drivers",
-         "Recent subscribers respond best, but they are a minority of contacts",
-         "The bottom row compares groups within the chosen year. Odds ratios compare the same month; above 1 means "
-         "more likely to subscribe. Every recent subscriber was last contacted within 27 days, so this does "
-         "not cover people who subscribed longer ago. These are associations, not proof of cause.",
-         [("Same-month odds", 0, 7, 50, 50), ("Repeat calls", 50, 7, 37, 50),
-          ("Share of contacts", 0, 57, 29, 35), ("Share of subscriptions", 29, 57, 29, 35),
-          ("Calls needed per subscription", 58, 57, 29, 35)],
-         [("color", "Repeat calls", "history", "", 87, 7, 13, 18),
-          ("color", "Same-month odds", "still_clear", "", 87, 25, 13, 14),
-          ("filter", "Share of contacts", "segment_year", "radiolist", 87, 57, 13, 18)]),
-    Page("Predictive Targeting",
-         "Calling the best 30% of the list first reaches about 340 more subscribers than random order",
-         "Numbers at the top are for the simple rule. Test period only: April 2009 to November 2010, 12,357 "
-         "contacts, 3,034 subscribers. At 30%, the gain over random order is 342, with a 95% interval of about "
-         "300 to 365. The rule was written after seeing all years, which favors it, so its "
-         "true gain may be smaller. Call costs are not in the data, so profit is not shown.",
-         [("Contacts called", 0, 7, 16, 14), ("Subscribers reached", 16, 7, 16, 14),
-          ("Subscribers missed", 32, 7, 16, 14), ("More than random order", 48, 7, 16, 14),
-          ("Calls per yes", 64, 7, 20, 14),
-          ("Reached by each order", 0, 21, 42, 33), ("Subscribers found", 42, 21, 42, 33),
-          ("Lift by tenth", 38, 54, 28, 38), ("Forecast check", 66, 54, 18, 38)],
-         [("filter", "Contacts called", "list_called", "radiolist", 84, 7, 16, 14),
-          ("color", "Subscribers found", "approach", "", 84, 21, 16, 14),
-          ("filter", "Lift by tenth", "approach", "radiolist", 84, 54, 16, 18)],
-         ("What to do", [
-             "1. Call recent subscribers first, then new people, then past refusals. Within each group, call "
-             "mobile numbers before landlines.",
-             "2. Test allowing recent subscribers up to three calls instead of one. About 6 months.",
-             "3. Test the calling order before a full rollout: call half of each month's list in this order and half in random "
-             "order. That takes about 5 months at 2009 volumes, or 19 if the true gain is half as large.",
-             "4. Use the simple rule. In 2010 its first 30% held 44.6% of subscribers. A model using the same "
-             "data held 43.5%, and needs retraining."], 0, 54, 38, 38)),
-]
+def results(t: Theme) -> Page:
+    page = Page("Results", t)
+    page.top("A Portuguese bank phoned people to sell term deposits (savings locked away for a fixed period). "
+             "Did its calling get better?",
+             [("The success rate soared, but ", False), ("subscriptions fell by about half in 2010", True)],
+             "In 2010, 52.1% of contacts said yes, up from 19.5% in 2009. But the bank made far fewer contacts: "
+             "2,058, down from 11,440.")
+    page.dropdown("Contacts by year", "history", 900, 165, several=True)
+    page.dropdown("Contacts by year", "channel", 1070, 164, several=True)
+    page.text(LEFT, 232, 88, 34, ("All years", LABEL, t.ink, True))
+    for name, meaning, _, _, x in MEASURES:
+        page.titled(x, 180, 186, name, meaning, LABEL)
+        page.chart(f"{name}, all years", x, 226, 180, 44)
+        page.chart(f"{name} by year", x + 4, 280, 180, 234)
+    for i, (year, note) in enumerate((("2008", "from May"), ("2009", ""), ("2010", "to November"))):
+        page.titled(LEFT, 298 + 78 * i, 88, year, note)
+    page.titled(1080, 180, 170, "What happened", "all contacts together", LABEL)
+    for i, (what, detail) in enumerate((("Most contacts", "Under 1 in 20 said yes."),
+                                        ("Most subscriptions", "About 1 in 5 said yes."),
+                                        ("Few contacts", "Over half said yes."))):
+        page.titled(1080, 298 + 78 * i, 170, what, detail, LABEL)
+    page.rule(272)
+    page.rule(524)
+    for x, name, finding, measure in ((LEFT, "Success rate by month", "Success stayed above 40% through 2010", "Success rate each month"),
+                                      (466, "Subscriptions by month", "Subscriptions peaked in 2009", "Subscriptions each month")):
+        page.titled(x, 532, 400, finding, measure)
+        page.block(x + 4, 754, 390, 1, t.rule)
+        for year in (2008, 2009, 2010):
+            start = max(0, (pd.Timestamp(f"{year}-01-01") - pd.Timedelta(days=15) - FIRST) / (LAST - FIRST))
+            if start:
+                page.block(x + 4 + 390 * start, 582, 1, 190, t.rule)
+            page.text(x + 390 * start, 754, 60, 22, (str(year), FOOTNOTE, t.muted, False))
+        page.chart(name, x + 4, 582, 390, 172)
+    page.advice(882, 540, 140, ["Never judge a campaign by its success rate alone. Show subscriptions beside it."],
+                "Who should the bank call first?")
+    page.footnote(f"2008 starts in May, 2010 ends in November. Success rate is not shown for months with under {MONTHLY_MINIMUM} "
+                  "contacts. Headings describe all contacts together.")
+    return page
 
 
-def sheet_window(sheet: Sheet) -> str:
-    edge = "".join(f"<strip size='31'><card type='{c}' /></strip>" for c in ("columns", "rows", "title"))
-    # Hidden in the app. Tableau Public still lists hidden charts when its tabs are on.
-    return (f"<window class='worksheet' hidden='true' name={q(sheet.name)}><cards><edge name='left'>"
-            "<strip size='160'><card type='pages' /><card type='filters' /><card type='marks' />"
-            f"</strip></edge><edge name='top'>{edge}</edge></cards>"
-            f"<simple-id uuid='{fixed_id('window', sheet.name)}' /></window>")
+def who_to_call(t: Theme) -> Page:
+    page = Page("Who to call", t)
+    page.top("The bank cannot call everyone, so who should come first? Their history with the bank is the best clue.",
+             [("People who said yes to a recent campaign", True), (" are the most likely to subscribe", False)],
+             "In 2010, 77% of them took a term deposit, against 45% of new people and 35% of people who said no before.")
+    page.dropdown("Contacts by group", "group_year", 1090, 144, several=False)
+    page.titled(LEFT, 180, 250, "Contact history", "results for the year chosen above", LABEL)
+    for i, (name, detail) in enumerate((("Said yes recently", "Said yes to an earlier campaign,\nlast contacted within 27 days"),
+                                        ("New people", "Never contacted\nin an earlier campaign"),
+                                        ("Said no before", "Contacted in an earlier campaign\nbut did not say yes"))):
+        page.text(LEFT, 241 + 76 * i, 270, 70, (f"{name}\n", TEXT, t.ink, True), (detail, FOOTNOTE, t.muted, False))
+    for name, meaning, _, x in GROUP_COLUMNS:
+        page.titled(x, 180, 175, name, meaning, LABEL)
+        page.chart(f"{name} by group", x, 238, 170, 228)
+    page.titled(730, 180, 200, "Success rate", "subscriptions ÷ contacts", LABEL)
+    for i in range(3):
+        page.block(734, 263 + 76 * i, 230, 26, t.empty)
+    page.chart("Success rate bars", 734, 238, 230, 228)
+    page.chart("Success rate by group", 970, 238, 80, 228)
+    page.rule(470)
+    page.titled(LEFT, 478, 420, "Yeses drop after the third call", "Yes per 100 calls, by call number, 2009-2010")
+    page.chart("Repeat calls by group", LEFT, 524, 300, 256)
+    for y, name, bold in ((632, "Said yes recently", True), (716, "New people", False),
+                          (736, "Said no before", False)):
+        page.text(346, y, 140, 24, (name, 10, t.muted if name == "Said no before" else t.ink, bold))
+    page.titled(494, 478, 400, "Recent history matters more than age or job", "Odds of a yes, first group against second, same month")
+    left, width, step = 700, 180, 40
+    for ratio, words in ((0.5, "0.5x"), (1, "Equal"), (2, "2x"), (4, "4x")):
+        x = left + width * math.log(ratio / ODDS_LOW) / math.log(ODDS_HIGH / ODDS_LOW)
+        page.block(x, 532, 1, 5 * step, t.ink if ratio == 1 else t.rule)
+        page.text(x - 22, 736, 46, 22, (words, FOOTNOTE, t.muted, False), center=True)
+    for i, comparison in enumerate(ODDS.frame["comparison"]):
+        page.text(494, 532 + step * i + 8, 215, 24, (comparison, 10, t.ink, False))
+    page.chart("Odds ranges", left, 532, width, 5 * step)
+    page.chart("Odds by comparison", left, 532, width, 5 * step)
+    page.advice(902, 484, 290, [
+        "1. Call people who said yes recently first, then new people, then those who said no.",
+        "2. In each group, call mobiles before landlines.",
+        "3. Test up to three calls to people who said yes recently. The gain is not proven.",
+        "4. Do not pick people by age or job: most of that gap is timing."], "How much does this order help?")
+    page.footnote("The data does not say what earlier campaigns sold. Half of those who said yes recently had been contacted within "
+                  "the past 5 days, so some may be part of the same sale. Lines beside the dots show 95% ranges. Twice the odds is not "
+                  "twice as many yeses. These are patterns, not proof of cause.")
+    return page
+
+
+def calling_order(t: Theme) -> Page:
+    page = Page("Calling order", t)
+    page.top("If the bank can only call part of its list each month, how much does the calling order matter?",
+             [("Calling the best 30% of people first", True), (" finds 41% of all subscribers", False)],
+             "Random order finds 30%. The suggested order reached about 340 more subscribers over 18 test months.")
+    page.dropdown("Suggested order, dots", "list_called", 1070, 164, several=False)
+    page.text(LEFT, 180, 1188, 26, ("Each dot is 1 of every 100 people who subscribed. Colored dots are those found after calling "
+                                    "the share of the list chosen above.", 10, t.muted, False))
+    details = {"Suggested order": "Recent yes first, earlier\nno last; mobiles first",
+               "Predictive model": "Statistical ranking\nby likely yes", "Random order": "No ranking\n "}
+    for i, order in enumerate(ORDERS.values()):
+        x = LEFT + 400 * i
+        page.chart(f"{order}, dots", x, 210, 190, 200)
+        page.chart(f"{order}, per 100", x + 198, 206, 150, 58)
+        page.text(x + 198, 264, 180, 40, ("of every 100\nsubscribers found", 10, t.ink, False))
+        page.text(x + 198, 306, 190, 66, (f"{order}\n", TEXT, t.ink, True), (details[order], FOOTNOTE, t.muted, False))
+        page.chart(f"{order}, count", x + 200, 380, 150, 26)
+    page.rule(430)
+    page.titled(LEFT, 438, 780, "After 60% of the list, each yes takes far more calls",
+                "Calls per subscription in the suggested order, from the first tenth of the list to the last")
+    page.block(LEFT + 0.6 * 792, 486, 0.4 * 792, 268, t.panel)
+    page.text(LEFT + 0.6 * 792 + 6, 726, 180, 24, ("Last 40% of the list", 10, t.ink, True))
+    page.chart("Calls per subscription by tenth", LEFT, 488, 792, 290)
+    page.text(LEFT, 580, 160, 22, (f"Random order: {RANDOM_CALLS:.1f}", FOOTNOTE, t.muted, False))
+    page.advice(882, 444, 262, [
+        "1. Test it first: call half of each list in this order, half in random order. About 5 months, or 19 if the true "
+        "gain is half as large.",
+        "2. When cutting calls, check the last 40% of the list first. 60% is a guide, not a rule.",
+        "3. Skip the model. In 2010 the two orders were nearly level (44.6% and 43.5%), and this one is simpler."])
+    page.footnote("Tested April 2009 to November 2010. The 340 has a 95% range of about 300 to 365. The order was chosen after "
+                  "seeing all years, so may do less well.")
+    return page
+
+
+TITLES = {"Results": 86, "Who to call": 100, "Calling order": 112}  # page names and link widths
+PAGES = [build(theme) for theme in THEMES for build in (results, who_to_call, calling_order)]
 
 
 def workbook() -> str:
@@ -493,47 +528,38 @@ def workbook() -> str:
         "<?xml version='1.0' encoding='utf-8' ?>\n"
         "<workbook source-build='0.0.0 (0000.0.0.0)' source-platform='mac' version='18.1' "
         "xmlns:user='http://www.tableausoftware.com/xml/user'>"
-        # Newer features must be declared before they are used: page buttons and fixed page ids.
         "<document-format-change-manifest><BasicButtonObject /><BasicButtonObjectTextSupport />"
-        "<SheetIdentifierTracking /><WindowsPersistSimpleIdentifiers />"
+        "<SheetIdentifierTracking /><WindowsPersistSimpleIdentifiers /><WorksheetBackgroundTransparency />"
         "</document-format-change-manifest><preferences />"
+        f"<style><style-rule element='all'><format attr='font-family' value='{FONT}' /></style-rule></style>"
         f"<datasources>{''.join(s.xml() for s in SOURCES.values())}</datasources>"
         f"<worksheets>{''.join(s.xml() for s in SHEETS)}</worksheets>"
         f"<dashboards>{''.join(p.xml() for p in PAGES)}</dashboards>"
-        f"<windows>{''.join(p.window(i == 0) for i, p in enumerate(PAGES))}"
-        f"{''.join(sheet_window(s) for s in SHEETS)}</windows></workbook>")
+        f"<windows>{''.join(p.window(i == 0) for i, p in enumerate(PAGES))}{''.join(sheet_window(s) for s in SHEETS)}"
+        "</windows></workbook>")
 
 
-def write_extracts(folder: Path, sources: dict[str, Source]) -> None:
-    """Convert each CSV to a Tableau extract."""
-    types = {"integer": SqlType.big_int(), "real": SqlType.double(),
-             "string": SqlType.text(), "date": SqlType.date()}
-    table = TableName("Extract", "Extract")
-    with HyperProcess(Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU,
-                      parameters={"log_dir": str(folder)}) as hyper:
-        for name, source in sources.items():
-            frame = source.frame.copy()
-            if "period" in frame:
-                frame["period"] = pd.to_datetime(frame["period"]).dt.date
-            definition = TableDefinition(table, [
-                TableDefinition.Column(c, types[source.datatype(c)]) for c in frame.columns])
-            with Connection(hyper.endpoint, folder / f"{name}.hyper",
-                            CreateMode.CREATE_AND_REPLACE) as connection:
-                connection.catalog.create_schema("Extract")
-                connection.catalog.create_table(definition)
-                with Inserter(connection, definition) as inserter:
-                    frame = frame.astype(object).where(frame.notna(), None)
-                    inserter.add_rows(frame.itertuples(index=False, name=None))
-                    inserter.execute()
+def switch(theme: Theme) -> bytes:
+    """The picture on the light and dark switch: off on light pages, on on dark ones."""
+    on = theme is DARK
+    picture = Image.new("RGBA", (720, 400))
+    draw = ImageDraw.Draw(picture)
+    draw.rounded_rectangle((10, 10, 710, 390), 190, fill=theme.accent if on else "#b9b9b9")
+    draw.ellipse((370, 50, 670, 350) if on else (50, 50, 350, 350), fill=theme.page)
+    file = io.BytesIO()
+    picture.resize((144, 80), Image.LANCZOS).save(file, "PNG")
+    return file.getvalue()
 
 
 def main() -> None:
     with tempfile.TemporaryDirectory() as folder, zipfile.ZipFile(OUTPUT, "w", zipfile.ZIP_DEFLATED) as package:
-        package.writestr("bank_marketing.twb", workbook())
-        write_extracts(Path(folder), SOURCES)
+        package.writestr("bank_marketing_story.twb", workbook())
+        for theme in THEMES:
+            package.writestr(f"Image/switch_{theme.name}.png", switch(theme))
+        base.write_extracts(Path(folder), SOURCES)
         for name in SOURCES:
             package.write(Path(folder) / f"{name}.hyper", f"Data/exports/{name}.hyper")
-    log.info("saved %s (%d charts, %d pages)", OUTPUT.relative_to(ROOT), len(SHEETS), len(PAGES))
+    log.info("saved %s (%d charts, %d pages)", OUTPUT.relative_to(base.ROOT), len(SHEETS), len(PAGES))
 
 
 if __name__ == "__main__":
